@@ -7,7 +7,7 @@ Once a day, in the background:
 3. Reminds you, with a link, when a new quarterly list should be out.
 It never visits the companies' sites: some of them forbid automated downloads.
 """
-import argparse, datetime, html, json, os, plistlib, re, shlex, shutil, subprocess, sys, urllib.parse, urllib.request, zipfile
+import argparse, datetime, html, json, os, plistlib, re, shlex, shutil, subprocess, sys, threading, urllib.parse, urllib.request, zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import holdings as h  # noqa: E402
@@ -113,32 +113,51 @@ def is_list(p):
         return False
 
 
+def listing(folder, wait=8):
+    """The xlsx files in a folder. macOS holds the call until the user answers its permission prompt, so do not wait forever."""
+    got = []
+
+    def look():
+        try:
+            got.append([(e.path, e.name, e.stat()) for e in os.scandir(folder) if e.name.lower().endswith(".xlsx") and not e.name.startswith("~$") and e.is_file()])
+        except OSError as x:
+            got.append(x)
+    t = threading.Thread(target=look, daemon=True)
+    t.start()
+    t.join(wait)
+    if not got:
+        raise PermissionError
+    if isinstance(got[0], OSError):
+        raise got[0]
+    return sorted(got[0], key=lambda e: e[2].st_mtime)
+
+
 def collect(cfg, state, log):
     seen, news, following = state.setdefault("files", {}), [], set(cfg["tracks"])
     for folder in cfg["folders"]:
         try:
-            files = [e for e in os.scandir(folder) if e.name.lower().endswith(".xlsx") and not e.name.startswith("~$") and e.is_file()]
+            files = listing(folder)
         except FileNotFoundError:
             continue
-        except PermissionError:
-            log.append("אין לי הרשאה לקרוא את התיקייה %s. אפשר לשמור את הקובץ ב-%s." % (folder, path("inbox")))
+        except OSError:
+            log.append("אין הרשאה לקרוא את התיקייה %s. מאשרים בחלון של המערכת, או גוררים את הקובץ למסך." % folder)
             continue
-        for e in sorted(files, key=lambda e: e.stat().st_mtime):
-            mark = "%d-%d" % (e.stat().st_mtime, e.stat().st_size)
-            if seen.get(e.path) == mark or not is_list(e.path):
+        for p, name, st in files:
+            mark = "%d-%d" % (st.st_mtime, st.st_size)
+            if seen.get(p) == mark or not is_list(p):
                 continue
-            seen[e.path] = mark
+            seen[p] = mark
             try:
-                d = h.parse(e.path)
+                d = h.parse(p)
             except h.Problem as x:
-                log.append("%s: %s" % (e.name, x))
+                log.append("%s: %s" % (name, x))
                 continue
             gap = h.check(d)
             if gap is None or gap >= 0.5 or d["unread"]:
-                log.append("%s: הקריאה לא תואמת לסכום שהחברה מצהירה, ולכן לא נשמר. אפשר לבדוק עם holdings.py add." % e.name)
+                log.append("%s: הקריאה לא תואמת לסכום שהחברה מצהירה, ולכן לא נשמר. אפשר לבדוק עם holdings.py add." % name)
                 continue
             known = any((s["company_id"], s["fund"], s["quarter"]) == (d["company_id"], d["fund"], d["quarter"]) for s in h.stored())
-            h.save(d, e.name)
+            h.save(d, name)
             if known:
                 continue
             for t in sorted(following & set(d["tracks"]), key=int):
@@ -211,7 +230,7 @@ def report(state, log):
             parts.append("<section><small>%s, %s%s</small><h3>%s</h3><ul>%s</ul>%s</section>" % (HEAD[n["kind"]], e(n["when"]), e(since), e(n["title"]), body, link))
     notes = "<h2>הערות מהריצה האחרונה</h2><ul>%s</ul>" % "".join("<li>%s</li>" % e(x) for x in log) if log else ""
     return """<!doctype html><html lang="he" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>המסלולים שלי</title>
-<style>:root{color-scheme:light dark}body{font:17px/1.6 system-ui,sans-serif;max-width:46em;margin:auto;padding:32px 20px}section{border-inline-start:5px solid #1238c9;padding:4px 16px;margin:16px 0}h3{margin:0}ul{margin:6px 0;padding-inline-start:20px}</style>
+<style>:root{color-scheme:light dark}body{font:17px/1.6 system-ui,sans-serif;max-width:46em;margin:auto;padding:32px 20px}section{border-top:1px solid #8888;padding:12px 0;margin:16px 0 0}h3{margin:0}ul{margin:6px 0;padding-inline-start:20px}</style>
 <h1>המסלולים שלי</h1><p>ריצה אחרונה: %s. מספרים באחוזים מהמסלול. מידע להשוואה בלבד, לא המלצה.</p>%s%s</html>""" % (e(state.get("last_run", "")), "".join(parts) or "<p>עדיין אין עדכונים.</p>", notes)
 
 
@@ -327,7 +346,7 @@ def cmd_setup(a):
         raise h.Problem("כותבים מסלולים, --company עם שם חברה, או --all לכל המסלולים.")
     app = path("app")
     if os.path.realpath(h.ROOT) != os.path.realpath(app):
-        for f in ("scripts/holdings.py", "scripts/auto.py", "data/companies.json", "data/tracks.json"):
+        for f in ("scripts/holdings.py", "scripts/auto.py", "scripts/screen.py", "scripts/screen.html", "data/companies.json", "data/tracks.json"):
             os.makedirs(os.path.dirname(os.path.join(app, f)), exist_ok=True)
             shutil.copyfile(os.path.join(h.ROOT, f), os.path.join(app, f))
     folders = [path("inbox")] + [os.path.abspath(os.path.expanduser(f)) for f in (a.folder or ["~/Downloads"])]
@@ -336,7 +355,7 @@ def cmd_setup(a):
         schedule(True)
     items, log = run(quiet=True)
     say(items, log)
-    print("\n%s עוקב אחרי %d מסלולים.%s\nתיקיות שנסרקות: %s\nהדוח: %s\nלהסרה: python3 scripts/auto.py stop"
+    print("\n%s עוקב אחרי %d מסלולים.%s\nתיקיות שנסרקות: %s\nהדוח: %s\nלמסך: python3 scripts/screen.py\nלהסרה: python3 scripts/auto.py stop"
           % ("הותקן.", len(tracks), "" if a.no_schedule else " רץ לבד פעם ביום.", ", ".join(folders), path("report.html")))
 
 

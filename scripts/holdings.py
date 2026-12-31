@@ -218,13 +218,20 @@ def save(d, source):
     return d
 
 
+KEPT = {}
+
+
 def stored():
     out = []
     if os.path.isdir(CACHE):
         for n in sorted(os.listdir(CACHE)):
             if re.fullmatch(r"\d+_(gm|pn)_\d{4}Q[1-4]\.json", n):
-                with open(os.path.join(CACHE, n), encoding="utf-8") as f:
-                    out.append(json.load(f))
+                p = os.path.join(CACHE, n)
+                st = os.stat(p)
+                if KEPT.get(p, (None,))[0] != (st.st_mtime_ns, st.st_size):
+                    with open(p, encoding="utf-8") as f:
+                        KEPT[p] = ((st.st_mtime_ns, st.st_size), json.load(f))
+                out.append(KEPT[p][1])
     return out
 
 
@@ -386,8 +393,10 @@ def cmd_compare(a):
     print("\nמקורות: %s | %s" % (da["source"], db["source"]))
 
 
-def cmd_find(a):
-    q = clean(a.text).lower()
+def holders(text):
+    q = clean(text).lower()
+    if len(q) < 2:
+        raise Problem("כותבים לפחות שתי אותיות.")
     out = []
     for d in latest(stored()):
         for t, tr in d["tracks"].items():
@@ -395,7 +404,11 @@ def cmd_find(a):
             v = sum(c[3] for k, c in tr.get(STOCKS, {}).items() if q == k.lower() or q in c[0].lower() or q in c[1].lower())
             if v > 0 and base > 0:
                 out.append({"track": t, "title": title(t, d), "pct": round(v / base * 100, 3), "value_m": round(v / 1000, 1)})
-    out.sort(key=lambda r: -r["pct"])
+    return sorted(out, key=lambda r: -r["pct"])
+
+
+def cmd_find(a):
+    out = holders(a.text)
     if a.json:
         return print(json.dumps(out[:a.top], ensure_ascii=False, indent=1))
     if not out:

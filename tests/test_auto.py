@@ -43,6 +43,12 @@ class Auto(unittest.TestCase):
         self.assertEqual(self.kinds()[0], [])
         self.assertEqual(auto.notify.call_count, 1)
 
+    def test_blocked_folder_does_not_hang(self):
+        import time
+        with mock.patch.object(auto.os, "scandir", side_effect=lambda p: time.sleep(2)):
+            with self.assertRaises(PermissionError):
+                auto.listing(self.inbox, wait=0.1)
+
     def test_new_month_is_reported_once(self):
         self.kinds()
         self.net.return_value = months(50.0, 50.2, 47.0)
