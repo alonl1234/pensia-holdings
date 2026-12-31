@@ -13,8 +13,11 @@ try { const x = JSON.parse(localStorage.getItem('seder-a11y')); if (x && [100, 1
 $('opts').append(...Object.entries(OPTIONS).map(([k, n]) => make('button', n, { type: 'button', 'data-k': k })));
 function applyAccess() {
   for (const b of $('opts').children) { const on = access.on.includes(b.dataset.k); root.classList.toggle(b.dataset.k, on); b.setAttribute('aria-pressed', on); }
-  const z = access.z / 100, w = innerWidth / z;
-  $('page').style.zoom = z;
+  // Enlarging lays the page out in a narrower box and scales it up. CSS zoom would do it too, but browsers disagree on it.
+  const z = access.z / 100, w = innerWidth / z, flow = $('flow');
+  flow.style.width = z > 1 ? document.documentElement.clientWidth / z + 'px' : '';
+  flow.style.transform = z > 1 ? `scale(${z})` : '';
+  fit();
   for (const p of document.querySelectorAll('.pad')) p.style.zoom = z;
   root.classList.toggle('roomy', (z > 1 && w < 330) || (access.on.includes('space') && w < 520));
   $('pct').textContent = `גודל טקסט: ${access.z}%`;
@@ -22,6 +25,8 @@ function applyAccess() {
   $('plus').setAttribute('aria-disabled', access.z === 200);
   try { localStorage.setItem('seder-a11y', JSON.stringify(access)); } catch {}
 }
+const fit = () => $('page').style.height = access.z > 100 ? $('flow').offsetHeight * access.z / 100 + 'px' : '';
+new ResizeObserver(fit).observe($('flow'));
 const setAccess = change => { access = { ...access, ...change }; applyAccess(); draw(); };
 $('plus').onclick = () => setAccess({ z: Math.min(200, access.z + 25) });
 $('minus').onclick = () => setAccess({ z: Math.max(100, access.z - 25) });

@@ -20,7 +20,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#fff,#080c1c);--alt:light-dark(#eef2ff,#111832);--card:light-dark(#fff,#0f1530);--ink:light-dark(#0a1030,#f2f5ff);--soft:light-dark(#475070,#b5bfdf);--line:light-dark(#d3dbf3,#2c3762);--track:light-dark(#e6ecff,#212c55);--go:light-dark(#1238c9,#a3b8ff);--desk:light-dark(#1238c9,#1a3fd0);--glass:light-dark(#e3eaff,#26315c);--lid:light-dark(#0a1030,#c9d4f7);{{COLORS}};--f:Plex,Arial,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}html{scroll-padding:24px 0 90px;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 var(--f);overflow-x:clip}#flow{container-type:inline-size} /* the layout follows this box and not the window, so enlarged text gets the narrow layout */
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 var(--f);overflow-x:clip}#page{overflow:clip}#flow{container-type:inline-size;transform-origin:100% 0} /* the layout follows this box and not the window, so enlarged text gets the narrow layout */
 h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.035em;text-wrap:balance}h3{font-weight:600;letter-spacing:-.02em}
 p{margin:0}a{color:inherit;text-underline-offset:5px}ul,ol,dl,dd{list-style:none;margin:0;padding:0}
 button,select{font:inherit;color:inherit}button{cursor:pointer}[hidden]{display:none!important}
