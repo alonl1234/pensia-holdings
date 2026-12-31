@@ -1,0 +1,4 @@
+__pycache__/
+*.xlsx
+_to_delete/
+.DS_Store

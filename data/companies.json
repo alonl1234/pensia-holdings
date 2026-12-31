@@ -1,0 +1,84 @@
+[
+ {
+  "key": "mor",
+  "name": "מור",
+  "id": "514956465",
+  "open": "https://www.moreinvest.co.il/מוצרים/גמל-ופנסיה/קרנות-השתלמות/קרנות-השתלמות-רשימת-מסלולים/מור-השתלמות-מניות/",
+  "hint": "בעמוד המסלול מורידים את \"רשימת נכסים\" הרבעונית המאוחדת."
+ },
+ {
+  "key": "altshuler",
+  "name": "אלטשולר שחם",
+  "aliases": [
+   "אלטשולר"
+  ],
+  "id": "513173393",
+  "open": "https://www.as-invest.co.il/interstedin/קופות-גמל/רשימת-נכסים-מאוחדת-כל-קופות-הגמל-וקרנות-הפנסיה/",
+  "hint": "מורידים את \"רשימת נכסים מאוחדת של קופות גמל\", או \"של קרנות הפנסיה\", של הרבעון האחרון."
+ },
+ {
+  "key": "meitav",
+  "name": "מיטב",
+  "id": "512065202",
+  "open": "https://www.meitav.co.il/provident_pension/gemel/רשימות_נכסים_רבעוניות/",
+  "open_pn": "https://www.meitav.co.il/provident_pension/pension/quarterly_asset_lists/",
+  "hint": "מורידים את \"רשימת נכסים רבעונית מאוחדת\" של הרבעון האחרון."
+ },
+ {
+  "key": "analyst",
+  "name": "אנליסט",
+  "id": "511880460",
+  "open": "https://www.analyst.co.il/quarterly-property-list/",
+  "hint": "מורידים את קובץ האקסל של הרבעון האחרון."
+ },
+ {
+  "key": "infinity",
+  "name": "אינפיניטי",
+  "id": "513621110",
+  "open": "https://infinity.co.il/רשימת-נכסים-גמל-והשתלמות/",
+  "hint": "בוחרים שנה ומורידים את הקובץ של הרבעון האחרון.",
+  "open_pn": "https://infinity.co.il/רשימת-נכסים/"
+ },
+ {
+  "key": "harel",
+  "name": "הראל",
+  "open": "https://www.harel-group.co.il/about/harel-group/harel-pensia-gemel/gemel-pensia",
+  "hint": "מורידים את \"רשימות נכסים עדכניות\", חלק הגמל או חלק הפנסיה."
+ },
+ {
+  "key": "phoenix",
+  "name": "הפניקס",
+  "open": "https://www.fnx.co.il/pension-savings/fnx-pension-ltd/pension-quarterly-assets-list/",
+  "hint": "מורידים את הקובץ של הרבעון האחרון."
+ },
+ {
+  "key": "menora",
+  "name": "מנורה מבטחים",
+  "aliases": [
+   "מנורה"
+  ],
+  "open": "https://www.menoramivt.co.il/funds/pension-and-gemel/sum-assets-management-fee/pos-assets-list",
+  "hint": "מחפשים בעמוד \"רשימת נכסי קופה\" ומורידים את הרשימה המאוחדת."
+ },
+ {
+  "key": "yelin",
+  "name": "ילין לפידות",
+  "aliases": [
+   "ילין"
+  ],
+  "open": "https://www.yl-invest.co.il/ניהול-קופות-גמל-והשתלמות/",
+  "hint": "לוחצים על \"רשימת נכסים רבעונית (מאוחד)\"."
+ },
+ {
+  "key": "migdal",
+  "name": "מגדל",
+  "open": "https://www.migdal.co.il/",
+  "hint": "מחפשים באתר \"מגדל מקפת, רשימות נכסים\"."
+ },
+ {
+  "key": "clal",
+  "name": "כלל",
+  "open": "https://www.clalbit.co.il/",
+  "hint": "מחפשים באתר \"רשימת נכסים\". את העמוד המדויק עוד לא מצאנו."
+ }
+]
