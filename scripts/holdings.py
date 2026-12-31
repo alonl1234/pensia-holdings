@@ -60,6 +60,19 @@ def ident(v):
 # ---------- xlsx, standard library only ----------
 class Book:
     def __init__(self, path):
+        self.z = None
+        try:
+            self.open(path)
+        except BaseException:
+            self.close()
+            raise
+
+    def close(self):
+        """Windows does not let anyone delete or move a file that is still open."""
+        if self.z:
+            self.z.close()
+
+    def open(self, path):
         try:
             self.z = zipfile.ZipFile(path)
             if sum(i.file_size for i in self.z.infolist()) > MAX_XML:
@@ -144,6 +157,13 @@ class Book:
 # ---------- reading one official file ----------
 def parse(path):
     b = Book(path)
+    try:
+        return read(b)
+    finally:
+        b.close()
+
+
+def read(b):
     if "עמוד פתיחה" not in b.sheets or "סכום נכסים" not in b.sheets:
         raise Problem("זה לא קובץ רשימת הנכסים הרבעונית במבנה הרשמי.")
     head = {}

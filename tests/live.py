@@ -11,6 +11,8 @@ sys.path[:0] = [os.path.join(ROOT, "scripts"), HERE]
 import auto, holdings as h, shortcut  # noqa: E401,E402
 from test_holdings import book  # noqa: E402
 
+for s in (sys.stdout, sys.stderr):
+    s.reconfigure(encoding="utf-8")
 WIN, MAC = os.name == "nt", sys.platform == "darwin"
 bad = []
 
