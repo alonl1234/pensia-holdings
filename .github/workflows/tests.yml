@@ -1,0 +1,39 @@
+name: tests
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  unit:
+    name: ${{ matrix.os }}, Python ${{ matrix.python }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ["3.10", "3.14"]
+        include:
+          - {os: ubuntu-22.04, python: "3.8"}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: "${{ matrix.python }}"}
+      - run: python -m unittest discover -v tests
+        env: {PYTHONUTF8: "0"}
+  real:
+    name: real run on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      # macOS and Linux use the Python that comes with the system, like the people who install this
+      - if: runner.os != 'macOS'
+        run: python tests/live.py --really
+      - if: runner.os == 'macOS'
+        run: /usr/bin/python3 -m unittest discover tests && /usr/bin/python3 tests/live.py --really

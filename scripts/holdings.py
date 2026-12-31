@@ -2,11 +2,13 @@
 """pensia-holdings: what each Israeli pension / gemel / hishtalmut track actually holds.
 
 Reads and compares the public quarterly asset list you downloaded from a company's
-site. Never goes online. Python 3.8+, no packages to install. See README.md.
+site, and answers from the monthly figures saved here. Never goes online.
+Python 3.8+, no packages to install. See README.md.
 """
 import argparse, collections, datetime, json, os, re, sys, zipfile
 import xml.etree.ElementTree as ET
 
+VERSION = "0.9"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CACHE = os.environ.get("PENSIA_HOLDINGS_DIR") or os.path.join(os.path.expanduser("~"), ".pensia-holdings")
 NS = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
@@ -221,17 +223,21 @@ def save(d, source):
 KEPT = {}
 
 
+def kept(p):
+    """A JSON file of ours, read again only when it changed."""
+    st = os.stat(p)
+    if KEPT.get(p, (None,))[0] != (st.st_mtime_ns, st.st_size):
+        with open(p, encoding="utf-8") as f:
+            KEPT[p] = ((st.st_mtime_ns, st.st_size), json.load(f))
+    return KEPT[p][1]
+
+
 def stored():
     out = []
     if os.path.isdir(CACHE):
         for n in sorted(os.listdir(CACHE)):
             if re.fullmatch(r"\d+_(gm|pn)_\d{4}Q[1-4]\.json", n):
-                p = os.path.join(CACHE, n)
-                st = os.stat(p)
-                if KEPT.get(p, (None,))[0] != (st.st_mtime_ns, st.st_size):
-                    with open(p, encoding="utf-8") as f:
-                        KEPT[p] = ((st.st_mtime_ns, st.st_size), json.load(f))
-                out.append(KEPT[p][1])
+                out.append(kept(os.path.join(CACHE, n)))
     return out
 
 
@@ -292,7 +298,36 @@ def cmd_sources(a):
 
 # ---------- questions ----------
 def names():
-    return load("tracks.json")
+    """The list that ships with the tool, and over it the newer one the tool fetched by itself."""
+    out = dict(kept(os.path.join(ROOT, "data", "tracks.json")))
+    try:
+        out.update(kept(os.path.join(CACHE, "tracks.json")))
+    except (OSError, ValueError):
+        pass
+    return out
+
+
+def months():
+    """The official monthly shares: what was fetched here, or else the month that ships with the tool. No internet needed."""
+    try:
+        got = kept(os.path.join(CACHE, "all.json"))["months"]
+        if got:
+            return got
+    except (OSError, ValueError, KeyError):
+        pass
+    d = kept(os.path.join(ROOT, "data", "latest.json"))
+    return {t: {d["period"]: {k: v for k, v in zip(("eq", "ab", "fx"), x) if v is not None}} for t, x in d["tracks"].items()}
+
+
+def month_rows(ids):
+    ms, n, out = months(), names(), []
+    for t in ids:
+        m = ms.get(t) or {}
+        p = max(m, default=None)
+        x = m.get(p, {})
+        out.append({"track": t, "name": n.get(t, {}).get("n", ""), "company": n.get(t, {}).get("f", ""), "month": "%s/%s" % (p[4:], p[:4]) if p else None,
+                    "stocks": x.get("eq"), "abroad": x.get("ab"), "currency": x.get("fx")})
+    return out
 
 
 def total(t):
@@ -417,6 +452,36 @@ def cmd_find(a):
         print("%6.2f%%  %8s מ' ש\"ח  %s" % (r["pct"], format(r["value_m"], ",.1f"), r["title"]))
 
 
+def print_months(rows, as_json):
+    if as_json:
+        return print(json.dumps(rows, ensure_ascii=False, indent=1))
+    show = lambda v: "   אין" if v is None else "%5.1f%%" % v
+    print('מניות   חו"ל    מט"ח    מסלול')
+    for r in rows:
+        print("%s  %s  %s  %s (%s)" % (show(r["stocks"]), show(r["abroad"]), show(r["currency"]), r["name"] or "לא מוכר", r["track"]))
+    print("\nחשיפה באחוזים מהמסלול, %s. מקור: רשות שוק ההון, data.gov.il. החלקים חופפים, ויכולים לעבור 100%% כשמשתמשים בחוזים."
+          % ", ".join(sorted({r["month"] for r in rows if r["month"]})))
+
+
+def cmd_month(a):
+    print_months(month_rows([t.lower() for t in a.tracks]), a.json)
+
+
+def alike(t):
+    """The same kind of saving and the same type of track, in every company."""
+    n = names()
+    me = n.get(t)
+    if not me:
+        raise Problem("המסלול %s לא מוכר." % t)
+    if not me.get("t"):
+        raise Problem("ל-%s אין מסלול מקביל בחברות אחרות." % me["n"])
+    return sorted((x for x in n if n[x]["k"] == me["k"] and n[x].get("t") == me["t"]), key=lambda x: (x != t, n[x]["f"], x))
+
+
+def cmd_like(a):
+    print_months(month_rows(alike(a.track.lower())), a.json)
+
+
 def cmd_tracks(a):
     n, q = names(), clean(a.text or "")
     fs = {t: d["quarter"] for d in latest(stored()) for t in d["tracks"]}
@@ -441,6 +506,8 @@ def main(argv=None):
     s.add_argument("company"); s.add_argument("--fund", choices=["gm", "pn"], default="gm", help="gm = גמל והשתלמות, pn = פנסיה")
     s = sub.add_parser("add", parents=[j], help="הוספת קובץ שהורדת בעצמך"); s.set_defaults(f=cmd_add); s.add_argument("file")
     s = sub.add_parser("tracks", parents=[j], help="חיפוש מספר מסלול לפי שם"); s.set_defaults(f=cmd_tracks); s.add_argument("text", nargs="?")
+    s = sub.add_parser("month", parents=[j], help='כמה במניות, בחו"ל ובמט"ח, בלי להוריד כלום'); s.set_defaults(f=cmd_month); s.add_argument("tracks", nargs="+")
+    s = sub.add_parser("like", parents=[j], help="אותו סוג מסלול בכל החברות"); s.set_defaults(f=cmd_like); s.add_argument("track")
     for name, f, args, h in (("show", cmd_show, ["track"], "מה מסלול מחזיק"), ("compare", cmd_compare, ["a", "b"], "השוואת שני מסלולים או שני רבעונים"),
                              ("find", cmd_find, ["text"], "אילו מסלולים מחזיקים מניה")):
         s = sub.add_parser(name, parents=[j], help=h); s.set_defaults(f=f)

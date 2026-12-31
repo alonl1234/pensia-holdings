@@ -22,7 +22,7 @@ class Auto(unittest.TestCase):
         self.dir, self.inbox = os.path.join(t.name, "data"), os.path.join(t.name, "dl")
         os.mkdir(self.inbox)
         for p in (mock.patch.object(h, "CACHE", self.dir), mock.patch.object(auto, "notify"),
-                  mock.patch.object(h, "names", lambda: {"1": {"n": "מסלול לדוגמה", "f": "מור", "k": "study"}})):
+                  mock.patch.object(h, "names", lambda: {"1": {"n": "מסלול לדוגמה", "f": "מור", "k": "study", "t": "stocks"}})):
             p.start()
             self.addCleanup(p.stop)
         self.net = mock.patch.object(auto, "fetch", return_value=months(50.0, 50.2)).start()
@@ -45,7 +45,7 @@ class Auto(unittest.TestCase):
 
     def test_blocked_folder_does_not_hang(self):
         import time
-        with mock.patch.object(auto.os, "scandir", side_effect=lambda p: time.sleep(2)):
+        with mock.patch.object(auto.os, "scandir", side_effect=lambda p: time.sleep(2) or []):
             with self.assertRaises(PermissionError):
                 auto.listing(self.inbox, wait=0.1)
 
@@ -108,8 +108,13 @@ class Auto(unittest.TestCase):
             self.assertEqual(auto.due_quarter(datetime.date.fromisoformat(day)), q, day)
 
     def test_only_the_government_api(self):
-        with open(auto.__file__, encoding="utf-8") as f:
-            self.assertEqual(set(re.findall(r"https?://([\w.-]+)", f.read())), {"data.gov.il"})
+        found = set()
+        for name in os.listdir(os.path.dirname(auto.__file__)):
+            if name.endswith(".py"):
+                with open(os.path.join(os.path.dirname(auto.__file__), name), encoding="utf-8") as f:
+                    text = re.sub(r'xmlns(:\w+)?="[^"]+"|"\{http://schemas[^"]+"', "", f.read())  # names of formats, not places the tool goes to
+                found |= set(re.findall(r"https?://([\w.-]+)", text))
+        self.assertEqual(found, {"data.gov.il", "127.0.0.1"})
 
     def test_policy_numbers_do_not_mix_with_gemel(self):
         mock.patch.stopall()
@@ -117,6 +122,38 @@ class Auto(unittest.TestCase):
         with mock.patch.object(auto, "ask", side_effect=lambda res, **q: [rec(103, 80 if res == auto.RES[2][0] else 20)] if "103" in q["filters"] else []):
             got = auto.fetch(["103", "b103"])
         self.assertEqual((got["103"]["202611"]["eq"], got["b103"]["202611"]["eq"]), (20.0, 80.0))
+
+    def test_the_list_refreshes_itself(self):
+        mock.patch.stopall()
+        def ask(res, **q):
+            if q["limit"] == 1:
+                return [{"REPORT_PERIOD": 202701}]
+            self.assertEqual(json.loads(q["filters"])["REPORT_PERIOD"], [202701, 202612])
+            return [{"FUND_ID": 77, "FUND_NAME": "הראל השתלמות עוקב מדד s1;p 500", "REPORT_PERIOD": p, "TOTAL_ASSETS": 200, "STOCK_MARKET_EXPOSURE": e, "FOREIGN_EXPOSURE": None,
+                     "FUND_CLASSIFICATION": "קרנות השתלמות", "MANAGING_CORPORATION": "הראל פנסיה וגמל בע\"מ"} for p, e in ((202701, 190), (202612, 100))] if res == auto.RES[0][0] else []
+        with mock.patch.object(h, "CACHE", self.dir), mock.patch.object(auto, "ask", side_effect=ask):
+            got = auto.fetch(["77"], whole=True)
+            self.assertEqual({p: x["eq"] for p, x in got["77"].items()}, {"202701": 95.0, "202612": 50.0})
+            self.assertEqual(h.names()["77"], {"n": "הראל השתלמות עוקב מדד S&P 500", "f": "הראל", "k": "study", "t": "sp500"})
+            self.assertGreater(len(h.names()), 1000)  # and the shipped list is still there
+            self.assertIn("77", auto.followed({"tracks": [], "companies": ["הראל"]}))
+
+    def test_daily_run_works_once_a_day(self):
+        self.kinds()
+        self.net.reset_mock()
+        self.assertEqual(auto.run(today=DAY, daily=True), ([], []))
+        self.net.assert_not_called()
+        auto.run(today=DAY + datetime.timedelta(1), daily=True)
+        self.net.assert_called_once()
+
+    def test_python_with_no_certificates_gets_the_system_list(self):
+        import ssl
+        if not os.path.exists("/etc/ssl/cert.pem"):
+            self.skipTest("no system list here")
+        with mock.patch.object(ssl, "create_default_context", return_value=ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)):
+            c = auto.secure()
+        self.assertGreater(c.cert_store_stats()["x509_ca"], 0)
+        self.assertEqual((c.check_hostname, c.verify_mode), (True, ssl.CERT_REQUIRED))
 
     def test_setup_whole_company(self):
         with mock.patch.object(auto, "schedule"), contextlib.redirect_stdout(io.StringIO()):
@@ -137,7 +174,8 @@ class Auto(unittest.TestCase):
             auto.schedule(True)
             with open(auto.plist(), "rb") as f:
                 p = plistlib.load(f)
-            self.assertEqual(p["ProgramArguments"][-1], "run")
+            self.assertIn("run --daily --home", p["ProgramArguments"][2])
+            self.assertIn(sys.executable, p["ProgramArguments"])
             auto.schedule(False)
             self.assertFalse(os.path.exists(auto.plist()))
         with mock.patch("subprocess.run") as r, mock.patch("sys.platform", "linux"):

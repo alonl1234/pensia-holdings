@@ -59,8 +59,9 @@ class Screen(unittest.TestCase):
     def test_no_internet_keeps_the_screen_alive(self):
         self.net.side_effect = OSError
         code, d, _ = self.ask("start")
-        self.assertEqual((code, d["months"]), (200, {}))
-        self.assertTrue(d["trouble"])
+        shipped = h.load("latest.json")
+        self.assertEqual((code, len(d["months"])), (200, len(shipped["tracks"])))
+        self.assertIn(shipped["period"][:4], d["trouble"])
 
     def test_file_is_added_and_compared(self):
         code, d, _ = self.add(q="02")
@@ -71,6 +72,23 @@ class Screen(unittest.TestCase):
         self.assertEqual((code, [c["track"] for c in b["cols"]]), (200, ts))
         self.assertEqual((b["cols"][0]["quarter"], b["cols"][0]["since"]), ("2026Q3", "2026Q2"))
         self.assertTrue(b["stocks"])
+        self.assertEqual(b["cols"][0]["layers"], [["מניות", 40.0], ["מזומן", 60.0]])
+
+    def test_every_official_sheet_has_a_layer(self):
+        for sheet, want in (("מניות מבכ ויהש", "מניות"), ("לא סחיר מניות מבכ ויהש", "לא סחיר"), ("קרנות סל", "קרנות סל ונאמנות"), ("איגרות חוב ממשלתיות", 'אג"ח'),
+                            ("ניירות ערך מסחריים", 'אג"ח'), ("קרנות השקעה", "לא סחיר"), ("הלוואות", "לא סחיר"), ("חוזים עתידיים", "אחר"), ("לא סחיר נגזרים אחרים", "אחר"),
+                            ("מזומנים ושווי מזומנים", "מזומן"), ("פיקדונות מעל 3 חודשים", "מזומן"), ("כתבי אופציה", "אחר")):
+            self.assertEqual(screen.layers({sheet: {"a": ["", "", "", 5.0]}}), [[want, 100.0]], sheet)
+
+    def test_font_and_icon(self):
+        code, d, r = self.ask("start")
+        self.assertIn("icon", d)
+        c = http.client.HTTPConnection("127.0.0.1", self.s.server_port, timeout=10)
+        c.request("GET", self.base + "plex-hebrew-400.woff2")
+        r = c.getresponse()
+        self.assertEqual((r.status, r.read()[:4]), (200, b"wOF2"))
+        c.request("GET", self.base + "..%2f..%2fREADME.md")
+        self.assertEqual(c.getresponse().status, 403)
 
     def test_bad_files_are_refused(self):
         self.assertEqual(self.ask("add?name=a.xlsx", "POST", b"not excel")[0], 400)

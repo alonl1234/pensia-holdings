@@ -12,24 +12,41 @@ from urllib.parse import parse_qs, urlsplit
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import auto  # noqa: E402
 import holdings as h  # noqa: E402
+import shortcut  # noqa: E402
+import tracks as kinds  # noqa: E402
 
 MAX_FILE, IDLE, MOST = 200 * 1024 * 1024, 30 * 60, 4
 LOCK = threading.Lock()
+# The official file has some thirty sheets. The jar shows six families; the full list is under it. The first match wins.
+FAMILIES = [("אחר", "נגזרים|אופצי|חוזים|מובנים"), ("לא סחיר", "^לא סחיר|קרנות השקעה|הלוואות|מקרקעין|מוחזקות|מובטח"), ("מניות", "^מניות"),
+            ("קרנות סל ונאמנות", "^קרנות סל|^קרנות נאמנות"), ("אג\"ח", "איגרות חוב|ניירות ערך מסחריים"), ("מזומן", "מזומנים|פיקדונות")]
+ORDER = ["מניות", "קרנות סל ונאמנות", "אג\"ח", "לא סחיר", "מזומן", "אחר"]
 
 
 def months():
-    """The last two monthly figures of every track, asked for once a day."""
+    """The last two monthly figures of every track, asked for once a day. Without internet: the last ones there are."""
     kept, today = auto.read("all.json", {}), datetime.date.today().isoformat()
     if kept.get("date") == today:
         return kept["months"], None
     try:
-        got = auto.fetch(list(h.names()))
+        got = auto.fetch(list(h.names()), True)
         if not got:
             raise ValueError("empty")
     except (OSError, ValueError, KeyError, IndexError):
-        return kept.get("months", {}), "אין כרגע חיבור לאתר הנתונים של הממשלה." + (" מוצגים נתונים מ-%s." % kept["date"] if kept else "")
+        old = h.months()
+        last = max((p for m in old.values() for p in m), default="")
+        return old, "אין כרגע חיבור לאתר הנתונים של הממשלה. מוצגים נתוני %s/%s." % (last[4:], last[:4])
     auto.write("all.json", {"date": today, "months": got})
     return got, None
+
+
+def layers(tr):
+    """What the jar shows: a few families of assets, in percent of the track."""
+    base, out = h.total(tr), dict.fromkeys(ORDER, 0.0)
+    for sheet, cells in tr.items():
+        name = next((n for n, r in FAMILIES if re.search(r, sheet)), "אחר")
+        out[name] += sum(c[3] for c in cells.values()) / base * 100
+    return [[n, round(v, 1)] for n, v in out.items() if round(v, 1)]
 
 
 def start():
@@ -42,8 +59,9 @@ def start():
     for c in h.load("companies.json"):
         firms[c["name"]] = {"gm": c["open"], "pn": c.get("open_pn", c["open"]), "hint": c["hint"]}
     cfg, state = auto.read("auto.json", None), auto.read("state.json", {})
-    return {"tracks": {t: [x["n"], x["f"], x["k"]] for t, x in h.names().items()}, "months": ms, "trouble": trouble, "saved": saved,
-            "firms": firms, "following": cfg["tracks"] if cfg else [], "last_run": state.get("last_run"), "news": state.get("news", [])[-6:][::-1]}
+    return {"tracks": {t: [x["n"], x["f"], x["k"], x.get("t", "")] for t, x in h.names().items()}, "types": {k: v[0] for k, v in kinds.TYPES.items()},
+            "months": ms, "trouble": trouble, "saved": saved, "firms": firms, "following": auto.followed(cfg) if cfg else [], "last_run": state.get("last_run"),
+            "news": state.get("news", [])[-6:][::-1], "icon": shortcut.exists()}
 
 
 def board(tracks):
@@ -58,7 +76,7 @@ def board(tracks):
         news = auto.quarter_news(t, d)
         rows = {r["id"]: r for r in h.group(tr, h.STOCKS)}
         seen[t] = rows
-        cols.append({"track": t, "quarter": s["quarter"], "assets_m": s["assets_m"], "mix": {m["name"]: m["pct"] for m in s["mix"]}, "count": s["stocks_count"],
+        cols.append({"track": t, "quarter": s["quarter"], "assets_m": s["assets_m"], "mix": {m["name"]: m["pct"] for m in s["mix"]}, "layers": layers(tr), "count": s["stocks_count"],
                      "top": [r["id"] for r in s["stocks"]], "source": s["source"], "gap": h.check(d),
                      "since": news.get("since"), "changes": news["lines"] if news.get("since") else []})
     ids = {i for c in cols for i in c["top"]}
@@ -91,7 +109,7 @@ def follow(tracks):
     want = list(dict.fromkeys(cfg["tracks"] + tracks))
     out = io.StringIO()
     with contextlib.redirect_stdout(out):
-        auto.cmd_setup(argparse.Namespace(tracks=want, company=None, all=False, folder=cfg["folders"][1:] or None, no_schedule=False))
+        auto.cmd_setup(argparse.Namespace(tracks=want, company=cfg.get("companies"), all=cfg.get("all"), folder=cfg["folders"][1:] or None, no_schedule=False))
     return {"following": want, "notes": [x[6:] for x in out.getvalue().splitlines() if x.startswith("הערה: ")]}
 
 
@@ -104,6 +122,10 @@ def stop():
 def check():
     items, log = auto.run(quiet=True)
     return {"found": len(items), "notes": log}
+
+
+def icon(on):
+    return {"where": shortcut.add() if on else shortcut.remove()}
 
 
 def valid(tracks):
@@ -127,7 +149,7 @@ class Page(BaseHTTPRequestHandler):
         self.send_response(code)
         for k, v in (("Content-Type", kind), ("Content-Length", str(len(body))), ("Cache-Control", "no-store"), ("X-Content-Type-Options", "nosniff"),
                      ("Referrer-Policy", "no-referrer"), ("Cross-Origin-Resource-Policy", "same-origin"),
-                     ("Content-Security-Policy", "default-src 'none'; script-src 'nonce-%s'; style-src 'nonce-%s'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" % (nonce, nonce))):
+                     ("Content-Security-Policy", "default-src 'none'; script-src 'nonce-%s'; style-src 'nonce-%s'; img-src data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" % (nonce, nonce))):
             self.send_header(k, v)
         if code >= 400:
             self.close_connection = True
@@ -147,6 +169,9 @@ class Page(BaseHTTPRequestHandler):
             nonce = secrets.token_urlsafe(16)
             with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "screen.html"), encoding="utf-8") as f:
                 return self.reply(200, f.read().replace("{{NONCE}}", nonce).encode("utf-8"), "text/html; charset=utf-8", nonce)
+        if method == "GET" and re.fullmatch(r"plex-(hebrew|latin)-[467]00\.woff2", what):
+            with open(os.path.join(h.ROOT, "assets", "fonts", what), "rb") as f:
+                return self.reply(200, f.read(), "font/woff2")
         if self.headers.get("X-Pensia") != "1":
             return self.reply(403, {"error": "אין גישה."})
         try:
@@ -159,7 +184,7 @@ class Page(BaseHTTPRequestHandler):
                 do = {("GET", "ping"): lambda: {}, ("GET", "start"): start, ("GET", "board"): lambda: board(valid(tr)),
                       ("GET", "find"): lambda: h.holders(q.get("q", [""])[0])[:30], ("POST", "add"): lambda: add(body, q.get("name", ["file.xlsx"])[0]),
                       ("POST", "follow"): lambda: follow(valid(tr)), ("POST", "stop"): stop,
-                      ("POST", "check"): check}.get((method, what))
+                      ("POST", "check"): check, ("POST", "icon"): lambda: icon(True), ("POST", "noicon"): lambda: icon(False)}.get((method, what))
                 if not do:
                     return self.reply(404, {"error": "לא נמצא."})
                 out = do()
@@ -195,6 +220,11 @@ def main(argv=None):
     except h.Problem as e:
         print(str(e), file=sys.stderr)
         return 1
+    if os.path.isdir(auto.path("app")):
+        try:
+            auto.install()  # a newer download brings the installed copy up to date
+        except OSError:
+            pass
     s, url = serve()
     url += "#" + ",".join(first) if first else ""
     print("המסך פתוח: %s\nהוא רץ רק במחשב הזה, ונסגר לבד אחרי חצי שעה בלי שימוש. לסגירה עכשיו: Ctrl+C" % url, flush=True)

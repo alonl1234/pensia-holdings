@@ -3,160 +3,218 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>המסלולים שלי</title>
+<title>סדר בפנסיה</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='116' fill='%231238c9'/%3E%3Cpath d='M150 150H362C362 166 408 168 408 208V376A48 48 0 0 1 360 424H152A48 48 0 0 1 104 376V208C104 168 150 166 150 150Z' fill='%23ff7a2b'/%3E%3Cpath fill='%23fff' d='M130 86H382V154H130ZM164 288H348V372H164Z'/%3E%3C/svg%3E">
 <style nonce="{{NONCE}}">
-:root{color-scheme:light dark;--bg:#fff;--alt:#eef2ff;--ink:#0a0f2e;--soft:#4a5170;--line:#c9d1ec;--act:#1238c9;--on:#fff;--bad:#a3171f;--s0:#2a78d6;--s1:#eb6834;--s2:#1a9a6c;--s3:#7a4fd0}
-@media(prefers-color-scheme:dark){:root{--bg:#0a0e20;--alt:#141a35;--ink:#eef1ff;--soft:#b3bbdb;--line:#353e66;--act:#a9bbff;--on:#0a0e20;--bad:#ffb0b0;--s0:#5b9bea;--s1:#e8724a;--s2:#2fb383;--s3:#a283ea}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
-button,input,select{font:inherit;color:inherit}
+@font-face{font-family:Plex;font-weight:400;src:url(plex-hebrew-400.woff2);unicode-range:U+20,U+2D,U+A0,U+5B0-5F4,U+20AA}
+@font-face{font-family:Plex;font-weight:600;src:url(plex-hebrew-600.woff2);unicode-range:U+20,U+2D,U+A0,U+5B0-5F4,U+20AA}
+@font-face{font-family:Plex;font-weight:700;src:url(plex-hebrew-700.woff2);unicode-range:U+20,U+2D,U+A0,U+5B0-5F4,U+20AA}
+@font-face{font-family:Plex;font-weight:400;src:url(plex-latin-400.woff2);unicode-range:U+21-2C,U+2E-7E,U+2010-2027}
+@font-face{font-family:Plex;font-weight:600;src:url(plex-latin-600.woff2);unicode-range:U+21-2C,U+2E-7E,U+2010-2027}
+@font-face{font-family:Plex;font-weight:700;src:url(plex-latin-700.woff2);unicode-range:U+21-2C,U+2E-7E,U+2010-2027}
+:root{color-scheme:light dark;--bg:#fff;--alt:#eef2ff;--ink:#0a1030;--soft:#475070;--line:#cdd6f0;--act:#1238c9;--on:#fff;--bad:#a3171f;--desk:#1238c9;--glass:#e3eaff;--lid:#0a1030;--s0:#2a78d6;--s1:#eb6834;--s2:#1a9a6c;--s3:#7a4fd0}
+@media(prefers-color-scheme:dark){:root{--bg:#080c1c;--alt:#121831;--ink:#f2f5ff;--soft:#b5bfdf;--line:#33406d;--act:#a9bbff;--on:#080c1c;--bad:#ffb0b0;--desk:#1a3fd0;--glass:#26315c;--lid:#c9d4f7;--s0:#5b9bea;--s1:#e8724a;--s2:#2fb383;--s3:#a283ea}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Plex,system-ui,"Segoe UI",Arial,sans-serif}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}h1,h2{letter-spacing:-.03em;line-height:1.1}
+h1{font-size:24px}h2{font-size:30px}h3{font-size:18px;font-weight:600}
+a{color:var(--act);text-underline-offset:4px}[hidden]{display:none!important}
 :focus-visible{outline:3px solid var(--act);outline-offset:2px}
 .skip{position:absolute;inset-inline-start:-999px}.skip:focus{inset-inline-start:12px;top:12px;background:var(--bg);padding:10px;z-index:9}
-.wrap{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);min-height:100vh}
-aside{background:var(--alt);padding:26px 22px;display:flex;flex-direction:column;gap:12px;height:100vh;position:sticky;top:0}
-h1{font-size:28px;line-height:1.15;margin:0}
-h2{font-size:27px;line-height:1.2;margin:0 0 4px}
-h3{font-size:18px;margin:0}
-label{font-size:15px;color:var(--soft)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.soft{color:var(--soft)}.bad{color:var(--bad)}
+.wrap{display:grid;grid-template-columns:minmax(290px,370px) minmax(0,1fr);min-height:100vh}
+aside{background:var(--alt);padding:22px 20px 0;display:flex;flex-direction:column;gap:12px;height:100vh;position:sticky;top:0}
+.brand{display:flex;align-items:center;gap:10px}.brand svg{width:34px;height:34px}
+label{font-size:15px;color:var(--soft);display:block;margin-bottom:2px}
 input[type=search],select{width:100%;min-height:46px;padding:8px 12px;border:1px solid var(--soft);border-radius:8px;background:var(--bg)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-#list{list-style:none;margin:0;padding:0;overflow:auto;flex:1;min-height:180px}
-#list button{display:block;width:100%;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 8px;cursor:pointer;min-height:48px}
-#list button:hover{background:var(--bg)}
-#list button[aria-pressed=true]{background:var(--act);color:var(--on)}
+#list{overflow:auto;flex:1;min-height:180px;margin-inline:-20px;border-top:1px solid var(--line)}
+#list button{display:grid;grid-template-columns:minmax(0,1fr) 58px;gap:2px 12px;align-items:center;width:100%;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 20px;min-height:56px;line-height:1.3}
+#list button:hover{background:var(--bg)}#list button[aria-pressed=true]{background:var(--act);color:var(--on)}
 #list small{display:block;font-size:14px;color:var(--soft)}#list [aria-pressed=true] small{color:inherit}
-main{padding:30px clamp(18px,4vw,56px) 80px;max-width:1180px;min-width:0}
-section{padding:26px 0;border-bottom:1px solid var(--line)}section:last-child{border:0}
-p{margin:4px 0}.soft{color:var(--soft)}.bad{color:var(--bad)}
-#picks{display:flex;flex-wrap:wrap;gap:10px;padding:0;margin:0;list-style:none}
-#picks li{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:4px 12px}#picks li::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--c);flex:none}
-#picks button{background:none;border:0;min-width:36px;min-height:36px;font-size:20px;cursor:pointer}
+#list b{font-size:15px;font-weight:600;text-align:end;font-variant-numeric:tabular-nums;direction:ltr}
+main>*{padding-inline:clamp(18px,4vw,60px)}main{min-width:0;padding-bottom:70px}
+#say:empty{display:none}#say{padding-block:12px;background:var(--alt)}
+.stage{padding-top:30px}.stage>p{margin-top:8px;max-width:46em}
+.jars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 clamp(10px,2vw,28px);margin-top:26px;isolation:isolate;max-width:1000px}
+.jars li{display:flex;flex-direction:column;position:relative}
+.jars svg{display:block;width:100%;max-width:176px;margin-inline:auto;overflow:visible}
+.jars text{font:600 13.5px Plex,Arial,sans-serif;fill:#0a1030;text-anchor:middle}.jars .t2{fill:var(--soft)}
+.foot{flex:1;color:#fff;padding:16px 2px 18px;text-align:center;line-height:1.3;position:relative;display:flex;flex-direction:column;gap:4px;align-items:center}
+.foot::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--desk);box-shadow:0 0 0 100vmax var(--desk);clip-path:inset(0 -100vmax)}
+.stage{overflow:clip}
+.foot b{font-size:17px;font-weight:600;overflow-wrap:anywhere}.foot span{font-size:14px}
+.foot button{background:none;border:0;color:#fff;text-decoration:underline;text-underline-offset:4px;min-height:36px;padding:4px 8px;font-size:15px}.foot :focus-visible{outline-color:#fff}
+.dot{display:inline-block;width:13px;height:13px;border-radius:50%;background:var(--c);margin-inline-end:7px;vertical-align:-1px}
+.foot .dot{box-shadow:0 0 0 2px #fff}
 .c0{--c:var(--s0)}.c1{--c:var(--s1)}.c2{--c:var(--s2)}.c3{--c:var(--s3)}
-.go{background:var(--act);color:var(--on);border:0;border-radius:8px;min-height:46px;padding:8px 20px;cursor:pointer;font-weight:600}
-.lite{background:none;border:1px solid var(--act);color:var(--act);border-radius:8px;min-height:46px;padding:8px 18px;cursor:pointer}
+section{padding-top:38px}section>h2+p{margin-top:8px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:16px}
+.go{background:var(--act);color:var(--on);border:0;border-radius:8px;min-height:48px;padding:8px 20px;font-weight:600}
+.lite{background:none;border:1px solid var(--act);color:var(--act);border-radius:8px;min-height:48px;padding:8px 18px;text-align:start}
+.lite small{display:block;font-size:14px;color:var(--soft)}
 button:disabled{opacity:.55;cursor:default}
-.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:12px}
-.set{margin:18px 0 0}.set h3{margin-bottom:6px}
-.bar{display:grid;grid-template-columns:minmax(110px,30%) minmax(0,1fr) 66px;gap:10px;align-items:center;font-size:15px;min-height:26px}
-.bar.moved{grid-template-columns:minmax(110px,30%) minmax(0,1fr) 66px 128px}
-.bar svg{width:100%;height:14px;display:block;transform:scaleX(-1)}
+.mat{margin-top:20px;max-width:1000px}.mat>div{display:grid;grid-template-columns:minmax(0,1.25fr) repeat(3,minmax(0,1fr));gap:6px 30px;padding:14px 0;border-bottom:1px solid var(--line);align-items:start}
+.mat .hd{padding:0 0 8px;border-bottom:2px solid var(--ink);font-weight:600;font-size:15px}.mat .nm{line-height:1.3;font-weight:600}.mat .bar>.nm{display:none}
+.set h3{margin-bottom:6px}.set{margin-top:20px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 62px;gap:2px 12px;align-items:center;font-size:15px}
+.bar .nm,.bar .mv{grid-column:1/-1;line-height:1.3}.bar svg{width:100%;height:16px;display:block;transform:scaleX(-1)}
 .bar rect{fill:var(--c)}.bar .base{fill:var(--alt)}
 .bar b{font-variant-numeric:tabular-nums;direction:ltr;text-align:end}
-.bar .nm{overflow-wrap:anywhere}
+.wide .bar{grid-template-columns:minmax(120px,30%) minmax(0,1fr) 62px;margin-bottom:4px}.wide .bar .nm{grid-column:auto}
 table{border-collapse:collapse;width:100%;font-size:16px;margin-top:12px}
-th,td{text-align:start;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
-thead th{font-size:15px;border-bottom:3px solid var(--c,var(--line))}
+th,td{text-align:start;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top;font-weight:400}
+thead th{font-size:15px;font-weight:600;border-bottom:2px solid var(--ink)}
 td.n{direction:ltr;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.scroll{overflow-x:auto}
+.scroll{overflow-x:auto}#fq{flex:1;max-width:420px}
 #drop{border:2px dashed var(--act);border-radius:12px;padding:22px;margin-top:16px}#drop.over{background:var(--alt)}
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px;margin-top:14px}
-.cols>div{border-top:4px solid var(--c);padding-top:10px}
-ul{padding-inline-start:20px;margin:6px 0}a{color:var(--act)}
-[hidden]{display:none!important}
-.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}aside{position:static;height:auto}#list{max-height:300px}.bar,.bar.moved{grid-template-columns:minmax(0,1fr) 66px}.bar .nm{grid-column:1/-1}.bar .mv{grid-column:1/-1}}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px 40px;margin-top:16px}
+.dots{padding-inline-start:20px;list-style:disc;margin-top:6px}
+details{margin-top:18px}summary{cursor:pointer;min-height:44px;display:inline-flex;align-items:center;font-weight:600;text-decoration:underline;text-underline-offset:5px;list-style:none}summary::-webkit-details-marker{display:none}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}aside{position:static;height:auto}#list{max-height:290px}.jars{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:26px}.wide .bar{grid-template-columns:minmax(0,1fr) 62px}.wide .bar .nm{grid-column:1/-1}h2{font-size:27px}.mat .hd{display:none}.mat>div{grid-template-columns:minmax(0,1fr);gap:10px}.mat .bar>.nm{display:block}.mat .bar>.nm .dot{display:none}}
+@media(prefers-reduced-motion:no-preference){.jars .in{animation:fill .6s cubic-bezier(.2,.8,.2,1)}@keyframes fill{from{transform:translateY(60px);opacity:.3}}}
 </style>
 </head>
 <body>
 <a class="skip" href="#main">דילוג לתוצאות</a>
 <div class="wrap">
 <aside aria-label="בחירת מסלולים">
-<h1>איזה מסלול לבדוק?</h1>
+<div class="brand"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="116" fill="#1238c9"/><path d="M150 150H362C362 166 408 168 408 208V376A48 48 0 0 1 360 424H152A48 48 0 0 1 104 376V208C104 168 150 166 150 150Z" fill="#ff7a2b"/><path fill="#fff" d="M130 86H382V154H130ZM164 288H348V372H164Z"/></svg><h1>סדר בפנסיה</h1></div>
 <div><label for="q">שם או מספר מסלול</label><input id="q" type="search" autocomplete="off" placeholder="למשל: השתלמות מניות"></div>
-<div class="two"><div><label for="kind">סוג</label><select id="kind"></select></div><div><label for="firm">חברה</label><select id="firm"></select></div></div>
+<div class="two"><div><label for="kind">סוג חיסכון</label><select id="kind"></select></div><div><label for="firm">חברה</label><select id="firm"></select></div></div>
+<div><label for="type">סוג מסלול</label><select id="type"></select></div>
 <p id="count" class="soft" role="status"></p>
-<ul id="list"></ul>
+<ul id="list" aria-label="מסלולים"></ul>
 </aside>
 <main id="main" tabindex="-1">
 <p id="say" role="status"></p>
-<section id="hello"><h2>בוחרים עד ארבעה מסלולים ומשווים.</h2><p class="soft">החלק במניות, בחו"ל ובמט"ח מופיע מיד. כדי לראות את המניות עצמן מוסיפים את קובץ האחזקות של החברה.</p></section>
+<div class="stage"><h2>מה יש בפנים</h2><p class="soft" id="lead"></p><ul class="jars" id="jars" aria-label="המסלולים שנבחרו"></ul></div>
+<section id="hello"><h2>לנסות דוגמה</h2><div class="row" id="ex"></div></section>
 <div id="view" hidden>
-<section><h2>מה בפנים</h2><ul id="picks" aria-label="המסלולים שנבחרו"></ul><div id="expo"></div>
-<div class="row"><button class="go" id="follow" type="button">לעדכן אותי כשמשהו משתנה</button><span class="soft">מוסיף בדיקה יומית ברקע, שסורקת גם קובצי אקסל בתיקיית ההורדות.</span></div></section>
-<section id="hold"><h2>האחזקות</h2><div id="mix"></div><div id="stocks"></div><div id="miss"></div></section>
-<section id="chg" hidden><h2>מה השתנה מהרבעון הקודם</h2><div class="cols" id="chgs"></div></section>
+<section><h2>מניות, חו"ל ומט"ח</h2><div class="mat" id="expo"></div><p class="soft" id="when"></p></section>
 </div>
-<section><h2>הוספת קובץ אחזקות</h2><p class="soft">קובץ אחד של חברה מכיל את כל המסלולים שלה. הוא נשאר במחשב שלך.</p>
-<div id="drop"><p>גוררים לכאן את קובץ האקסל, או</p><div class="row"><button class="lite" id="browse" type="button">בחירת קובץ</button></div><input id="file" type="file" accept=".xlsx" multiple hidden></div></section>
+<section id="hold"><h2>המניות עצמן</h2><p class="soft">נמצאות בקובץ שכל חברה מפרסמת פעם ברבעון. קובץ אחד מכיל את כל המסלולים שלה, והוא נשאר במחשב שלך.</p>
+<div id="miss"></div><div id="stocks"></div><div id="mix"></div>
+<div id="drop"><p>גוררים לכאן את קובץ האקסל של החברה, או</p><div class="row"><button class="lite" id="browse" type="button">בחירת קובץ</button></div><input id="file" type="file" accept=".xlsx" multiple hidden></div></section>
+<section id="chg" hidden><h2>מה השתנה מהרבעון הקודם</h2><div class="cols" id="chgs"></div></section>
 <section id="who" hidden><h2>מי מחזיק מניה?</h2><p class="soft">מחפש בקבצים ששמרת.</p><form class="row" id="ff"><label class="vh" for="fq">שם מניה</label><input id="fq" type="search" placeholder="NVIDIA" autocomplete="off"><button class="lite">חיפוש</button></form><div id="found"></div></section>
-<section id="feed" hidden><h2>העדכונים שלך</h2><p class="soft" id="fol"></p><div class="row"><button class="lite" id="check" type="button">בדיקה עכשיו</button><button class="lite" id="stop" type="button">הפסקת המעקב</button></div><div id="news"></div></section>
-<section><p class="soft">מידע להשוואה בלבד, לא המלצה. נתונים חודשיים: רשות שוק ההון, data.gov.il. אחזקות: הקבצים הרבעוניים של החברות. חוזים עתידיים מופיעים לפי שווי ולא לפי חשיפה.</p></section>
+<section><h2>שזה ירוץ לבד</h2><p class="soft" id="fol"></p>
+<div class="row"><button class="go" id="follow" type="button">לעדכן אותי כשמשהו משתנה</button><button class="lite" id="check" type="button">בדיקה עכשיו</button><button class="lite" id="stop" type="button">הפסקת המעקב</button><button class="lite" id="icon" type="button"></button></div><div id="news"></div></section>
+<section><p class="soft">מידע להשוואה בלבד, לא המלצה. נתונים חודשיים: רשות שוק ההון, data.gov.il. אחזקות: הקבצים הרבעוניים של החברות, לפי שווי. חוזים עתידיים מופיעים בהם לפי שווי ולא לפי החשיפה שהם יוצרים, ולכן החלק במניות יכול להיות נמוך מהנתון החודשי.</p></section>
 </main>
 </div>
 <script nonce="{{NONCE}}">
 'use strict';
 const $=i=>document.getElementById(i),KIND={study:'קרן השתלמות',gemel:'קופת גמל',invest:'גמל להשקעה',child:'חיסכון לכל ילד',severance:'פיצויים',pension:'פנסיה',general:'פנסיה משלימה',insurance:'ביטוח מנהלים',other:'אחר'};
-const EXP=[['eq','מניות'],['ab','חו"ל'],['fx','מט"ח']];
-let D,picks=[],turn=0;
+const EXP=[['eq','מניות'],['ab','חו"ל'],['fx','מט"ח']],PAINT={'מניות':'#ff7a2b','קרנות סל ונאמנות':'#ffc24d','אג"ח':'#8fb0ff','לא סחיר':'#c9b6f7','מזומן':'#8fdcb8','אחר':'#d5dbea','כל השאר':'#f4f6ff'};
+const EXAMPLES=[['אותו שם, שלוש חברות','השתלמות "משולב סחיר"',['8779','15235','15355']],['מניות מול כללי','השתלמות של מור',['12536','12535']],['עוקב S&P 500 מול מניות','השתלמות של הראל',[]]];
+let D,picks=[],turn=0,B={cols:[]};
 const el=(t,p,...k)=>{const e=document.createElement(t);for(const a in p||{})a==='text'?e.textContent=p[a]:a==='on'?e.addEventListener('click',p[a]):e.setAttribute(a,p[a]);e.append(...k);return e};
-const say=(t,bad)=>{$('say').textContent=t||'';$('say').className=bad?'bad':'soft'};
+const sv=(t,p,s)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',t);for(const a in p)e.setAttribute(a,p[a]);if(s!=null)e.textContent=s;return e};
+const say=(t,bad)=>{$('say').textContent=t||'';$('say').className=bad?'bad':''};
 const pct=(v,d=1)=>v==null?'אין נתון':v.toFixed(d)+'%';
-const nm=t=>(D.tracks[t]||[t])[0];
-const mon=m=>m.slice(4)+'/'+m.slice(0,4);
-async function api(p,o){let r;try{r=await fetch(p,{...o,headers:{'X-Pensia':'1'}})}catch(e){throw Error('המסך נסגר. מפעילים שוב: python3 scripts/screen.py')}const j=await r.json();if(!r.ok)throw Error(j.error);return j}
+const nm=t=>(D.tracks[t]||[t])[0],mon=m=>m.slice(4)+'/'+m.slice(0,4);
+const last=t=>{const m=D.months[t]||{},k=Object.keys(m).sort();return[m[k[k.length-1]],m[k[k.length-2]],k[k.length-1]]};
+async function api(p,o){let r;try{r=await fetch(p,{...o,headers:{'X-Pensia':'1'}})}catch(e){throw Error('המסך נסגר. פותחים אותו שוב מהאייקון או עם הפקודה python3 scripts/screen.py')}const j=await r.json();if(!r.ok)throw Error(j.error);return j}
+
+// ---- הצנצנת: כל שכבה היא חלק מהכסף ----
+let ids=0;const THIN=19; // שכבה דקה מזה נכתבת מתחת לצנצנת
+function jar(parts,tag){
+  const s=sv('svg',{viewBox:'0 0 176 262','aria-hidden':'true'}),id='j'+(++ids),body='M36 34H140C140 41 168 42 168 64V238A22 22 0 0 1 146 260H30A22 22 0 0 1 8 238V64C8 42 36 41 36 34Z',c=sv('clipPath',{id});
+  c.append(sv('path',{d:body}));const g=sv('g',{'clip-path':`url(#${id})`}),i=sv('g',{class:'in'});
+  if(parts){const sum=parts.reduce((a,p)=>a+Math.max(0,p[1]),0)||1,H=212;let y=260;
+    for(const [n,v] of parts){const h=Math.max(0,v)/Math.max(100,sum)*H;if(h<=0)continue;y-=h;i.append(sv('rect',{x:0,y,width:176,height:h+.5,fill:PAINT[n]||PAINT['אחר']}));
+      if(h>=THIN)i.append(sv('text',{x:88,y:y+h/2+5},n+' '+(v>=10?Math.round(v):v.toFixed(1))+'%'))}}
+  g.append(i,sv('path',{d:'M0 30H26V262H0Z',fill:'#0a1030',opacity:'.09'}));
+  s.append(c,sv('path',{d:body,fill:'var(--glass)'}),g,sv('rect',{x:28,y:4,width:120,height:32,rx:7,fill:'var(--lid)'}),sv('rect',{x:28,y:25,width:120,height:11,rx:5,fill:'var(--desk)'}));
+  if(tag)s.append(sv('rect',{x:30,y:124,width:116,height:54,rx:7,fill:'var(--bg)'}),sv('text',{x:88,y:157,class:'t2'},tag));
+  return s}
+function partsOf(t){const c=B.cols.find(c=>c.track===t);if(c)return c.layers;const m=last(t)[0];return m&&m.eq!=null?[['מניות',m.eq],['כל השאר',Math.max(0,100-m.eq)]].filter(p=>p[1]>0):null}
+function jars(){
+  $('lead').textContent=picks.length?'השכבות הן במה הכסף מושקע. בלי קובץ של החברה רואים רק כמה במניות.':'בוחרים מהרשימה עד ארבעה מסלולים ומשווים. כמה במניות מופיע מיד, בלי להוריד כלום.';
+  $('jars').replaceChildren(...[0,1,2,3].map(i=>{const t=picks[i];if(!t)return el('li',{},jar(null,i===picks.length?(i?'עוד מסלול':'המסלול שלך'):''),el('div',{class:'foot'}));
+    const p=partsOf(t),c=B.cols.find(c=>c.track===t),[,f,,y]=D.tracks[t]||[];
+    const foot=el('div',{class:'foot c'+i},el('b',{},el('i',{class:'dot'}),nm(t)),el('span',{text:c?'סוף רבעון '+c.quarter:last(t)[2]?'חודש '+mon(last(t)[2]):'אין נתון'}),
+      el('span',{class:'vh',text:p?p.map(x=>x[0]+' '+pct(x[1])).join(', '):'אין נתון'}));
+    const thin=(p||[]).filter(x=>x[1]>0&&x[1]*2.12<THIN);if(thin.length)foot.append(el('span',{'aria-hidden':'true',text:'ועוד: '+thin.map(x=>x[0]+' '+pct(x[1])).join(', ')}));
+    if(y)foot.append(el('button',{type:'button',text:'אותו מסלול בחברות אחרות','aria-label':'אותו מסלול בחברות אחרות: '+D.types[y],on:()=>alike(t)}));
+    foot.append(el('button',{type:'button',text:'הסרה','aria-label':'הסרה: '+nm(t),on:()=>{toggle(t);$('main').focus()}}));
+    return el('li',{},jar(p),foot)}))}
+function alike(t){const [,,k,y]=D.tracks[t];$('q').value='';$('firm').value='';$('kind').value=k;$('type').value=y;list();const b=$('list').querySelector('button');$('list').scrollTop=0;if(b)b.focus();say('הרשימה מציגה עכשיו '+KIND[k]+' "'+D.types[y]+'" בכל החברות.')}
+
 function bar(name,v,max,c,move){
-  const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 100 10');s.setAttribute('preserveAspectRatio','none');s.setAttribute('aria-hidden','true');
-  for(const [k,w] of [['base',100],['',Math.max(0,v||0)/max*100]]){const r=document.createElementNS(s.namespaceURI,'rect');r.setAttribute('width',w);r.setAttribute('height',10);if(k)r.setAttribute('class',k);s.append(r)}
-  const e=el('div',{class:'bar c'+c+(move!==undefined?' moved':'')},el('span',{class:'nm',text:name}),s,el('b',{text:pct(v)}));if(move!==undefined)e.append(el('span',{class:'soft mv',text:move}));return e}
+  const s=sv('svg',{viewBox:'0 0 100 10',preserveAspectRatio:'none','aria-hidden':'true'});s.append(sv('rect',{class:'base',width:100,height:10}),sv('rect',{width:Math.max(0,v||0)/max*100,height:10}));
+  const e=el('div',{class:'bar c'+c},el('span',{class:'nm'},el('i',{class:'dot'}),name),s,el('b',{text:pct(v)}));if(move!==undefined)e.append(el('span',{class:'soft mv',text:move}));return e}
 function list(){
   if(!D)return;
-  const w=$('q').value.trim().split(/\s+/).filter(Boolean),k=$('kind').value,f=$('firm').value;
-  const hit=Object.keys(D.tracks).filter(t=>{const [n,c,x]=D.tracks[t];return(!k||x===k)&&(!f||c===f)&&w.every(s=>t===s||n.includes(s)||c.includes(s))}).sort((a,b)=>nm(a).localeCompare(nm(b),'he'));
-  $('count').textContent=hit.length.toLocaleString('en')+' מסלולים'+(hit.length>80?', מוצגים 80 הראשונים':'');
-  $('list').replaceChildren(...hit.slice(0,80).map(t=>{const m=D.months[t],l=m&&m[Object.keys(m).sort().pop()];
-    return el('li',{},el('button',{type:'button','aria-pressed':picks.includes(t),'data-t':t,on:()=>toggle(t)},nm(t),el('small',{text:[KIND[D.tracks[t][2]],t,l&&l.eq!=null?'מניות '+pct(l.eq):''].filter(Boolean).join(', ')+(D.saved[t]?', יש אחזקות':'')})))}));
+  const w=$('q').value.trim().split(/\s+/).filter(Boolean),k=$('kind').value,f=$('firm').value,y=$('type').value;
+  const hit=Object.keys(D.tracks).filter(t=>{const [n,c,x,z]=D.tracks[t];return(!k||x===k)&&(!f||c===f)&&(!y||z===y)&&w.every(s=>t===s||n.includes(s)||c.includes(s))}).sort((a,b)=>D.tracks[a][1].localeCompare(D.tracks[b][1],'he')||nm(a).localeCompare(nm(b),'he'));
+  $('count').textContent=hit.length.toLocaleString('en')+' מסלולים'+(hit.length>80?', מוצגים 80 הראשונים':'')+'. המספר: כמה במניות.';
+  $('list').replaceChildren(...hit.slice(0,80).map(t=>{const m=last(t)[0];
+    return el('li',{},el('button',{type:'button','aria-pressed':picks.includes(t),'data-t':t,on:()=>toggle(t)},el('span',{},nm(t),el('small',{text:KIND[D.tracks[t][2]]+', '+t+(D.saved[t]?', יש אחזקות':'')})),el('b',{text:m&&m.eq!=null?Math.round(m.eq)+'%':''})))}));
 }
 function toggle(t){
   if(picks.includes(t))picks=picks.filter(x=>x!==t);else if(picks.length>=4)return say('אפשר עד ארבעה מסלולים. מסירים אחד כדי להוסיף.',1);else picks.push(t);
   history.replaceState(null,'','#'+picks.join(','));say('');
   document.querySelectorAll('#list button').forEach(b=>b.setAttribute('aria-pressed',picks.includes(b.dataset.t)));draw()}
 async function draw(){
-  const me=++turn;$('hello').hidden=picks.length>0;$('view').hidden=!picks.length;if(!picks.length)return;
-  $('picks').replaceChildren(...picks.map((t,i)=>el('li',{class:'c'+i},nm(t),el('button',{type:'button','aria-label':'הסרת '+nm(t),text:'×',on:()=>{toggle(t);$('main').focus()}}))));
-  const last=t=>{const m=D.months[t]||{},k=Object.keys(m).sort();return[m[k[k.length-1]],m[k[k.length-2]],k[k.length-1]]};
+  const me=++turn;$('hello').hidden=picks.length>0;$('view').hidden=!picks.length;B={cols:B.cols.filter(c=>picks.includes(c.track))};jars();runs();
+  if(!picks.length){for(const i of ['miss','stocks','mix'])$(i).replaceChildren();$('chg').hidden=true;return}
   const max=Math.max(100,...picks.flatMap(t=>EXP.map(e=>(last(t)[0]||{})[e[0]]||0)));
-  $('expo').replaceChildren(...EXP.map(([k,n])=>el('div',{class:'set'},el('h3',{text:n}),...picks.map((t,i)=>{const [a,b]=last(t),d=a&&b&&a[k]!=null&&b[k]!=null?a[k]-b[k]:null;
-    return bar(nm(t),a?a[k]:null,max,i,d==null||Math.abs(d)<.05?'ללא שינוי':(d>0?'עלה ב-':'ירד ב-')+Math.abs(d).toFixed(1)+' נק׳')}))),
-    el('p',{class:'soft',text:'נכון ל-'+[...new Set(picks.map(t=>last(t)[2]).filter(Boolean).map(mon))].join(', ')+', לעומת החודש הקודם.'}));
-  $('follow').hidden=picks.every(t=>D.following.includes(t));$('follow').nextElementSibling.hidden=$('follow').hidden;
+  $('expo').replaceChildren(el('div',{class:'hd','aria-hidden':'true'},el('span',{text:'מסלול'}),...EXP.map(e=>el('span',{text:e[1]}))),...picks.map((t,i)=>{const [a,b]=last(t);
+    return el('div',{class:'c'+i},el('span',{class:'nm'},el('i',{class:'dot'}),nm(t)),...EXP.map(([k,n])=>{const d=a&&b&&a[k]!=null&&b[k]!=null?a[k]-b[k]:null;
+      const e=bar(n,a?a[k]:null,max,i,d==null?'':Math.abs(d)<.05?'ללא שינוי מהחודש הקודם':(d>0?'עלה ב-':'ירד ב-')+Math.abs(d).toFixed(1)+' נק׳');e.setAttribute('role','group');e.setAttribute('aria-label',n);return e}))}));
+  $('when').textContent='נתוני '+[...new Set(picks.map(t=>last(t)[2]).filter(Boolean).map(mon))].join(', ')+', והשינוי מהחודש הקודם. החלקים חופפים: מניה בחו"ל נספרת גם במניות וגם בחו"ל. מעל 100% קורה כשמשתמשים בחוזים.';
   let b;try{b=await api('board?t='+picks.join(','))}catch(e){return say(e.message,1)}
   if(me!==turn)return;
-  const C=b.cols,ix=t=>picks.indexOf(t),cut=[...new Set(C.flatMap(c=>Object.keys(c.mix)))].filter(n=>C.some(c=>Math.abs(c.mix[n]||0)>=1)).sort((x,y)=>Math.max(...C.map(c=>c.mix[y]||0))-Math.max(...C.map(c=>c.mix[x]||0))).slice(0,9),mx=Math.max(1,...C.flatMap(c=>cut.map(n=>c.mix[n]||0)));
-  $('mix').replaceChildren(...(C.length?[...cut.map(n=>el('div',{class:'set'},el('h3',{text:n}),...C.map(c=>bar(nm(c.track),c.mix[n]||0,mx,ix(c.track))))),
-    el('p',{class:'soft',text:'סוף רבעון '+[...new Set(C.map(c=>c.quarter))].join(', ')+(new Set(C.map(c=>c.quarter)).size>1?'. שימו לב, הרבעונים שונים.':'')})]:[]));
-  $('stocks').replaceChildren(...(b.stocks.length?[el('h3',{text:'המניות הגדולות'}),b.shared==null?'':el('p',{text:'שני המסלולים חופפים במניות ב-'+b.shared+'% מהכסף.'}),
-    el('div',{class:'scroll',tabindex:'0',role:'region','aria-label':'טבלת המניות'},el('table',{},el('thead',{},el('tr',{},el('th',{scope:'col',text:'מניה'}),...C.map(c=>el('th',{scope:'col',class:'c'+ix(c.track),text:nm(c.track)})))),
-      el('tbody',{},...b.stocks.map(s=>el('tr',{},el('th',{scope:'row',text:s.name}),...C.map(c=>el('td',{class:'n',text:s.pct[c.track]==null?'אין':pct(s.pct[c.track],2)}))))))) ]:[]));
+  const had=JSON.stringify(B.cols.map(c=>c.track));B=b;if(JSON.stringify(b.cols.map(c=>c.track))!==had)jars();
+  const C=b.cols,ix=t=>picks.indexOf(t),cut=[...new Set(C.flatMap(c=>Object.keys(c.mix)))].filter(n=>C.some(c=>Math.abs(c.mix[n]||0)>=.5)).sort((x,y)=>Math.max(...C.map(c=>c.mix[y]||0))-Math.max(...C.map(c=>c.mix[x]||0))),mx=Math.max(1,...C.flatMap(c=>cut.map(n=>c.mix[n]||0)));
+  $('stocks').replaceChildren(...(b.stocks.length?[b.shared==null?'':el('p',{text:'שני המסלולים חופפים במניות ב-'+b.shared+'% מהכסף.'}),
+    el('div',{class:'scroll',tabindex:'0',role:'region','aria-label':'טבלת המניות'},el('table',{},el('thead',{},el('tr',{},el('th',{scope:'col',text:'המניות הגדולות'}),...C.map(c=>el('th',{scope:'col',class:'c'+ix(c.track)},el('i',{class:'dot'}),nm(c.track))))),
+      el('tbody',{},...b.stocks.map(s=>el('tr',{},el('th',{scope:'row',text:s.name}),...C.map(c=>el('td',{class:'n',text:s.pct[c.track]==null?'אין':pct(s.pct[c.track],2)}))))))),
+    el('p',{class:'soft',text:'סוף רבעון '+[...new Set(C.map(c=>c.quarter))].join(', ')+(new Set(C.map(c=>c.quarter)).size>1?'. שימו לב, הרבעונים שונים.':'.')})]:[]));
+  $('mix').replaceChildren(...(C.length?[el('details',{},el('summary',{text:'כל סוגי הנכסים, לפי הקובץ'}),el('div',{class:'wide'},...cut.map(n=>el('div',{class:'set'},el('h3',{text:n}),...C.map(c=>bar(nm(c.track),c.mix[n]||0,mx,ix(c.track)))))))]:[]));
   const miss=picks.filter(t=>!C.some(c=>c.track===t)),by={};
   for(const t of miss){const [,f,k]=D.tracks[t]||[];const g=k==='insurance'?'x':f+'|'+(k==='pension'||k==='general'?'pn':'gm');(by[g]=by[g]||[]).push(t)}
   $('miss').replaceChildren(...Object.entries(by).map(([g,ts])=>{const [f,s]=g.split('|'),q=D.firms[f],e=el('div',{class:'set'},el('h3',{text:ts.map(nm).join(', ')}));
     if(g==='x'||!q)e.append(el('p',{class:'soft',text:g==='x'?'בביטוח מנהלים ובפוליסות מוצגים בינתיים רק הנתונים החודשיים.':'אין לי קישור לקובץ של החברה הזאת.'}));
-    else e.append(el('p',{text:'חסר קובץ האחזקות של '+f+'. '+q.hint+(s==='pn'?' השוואה מלאה בפנסיה עוד בהמשך, וייתכן שהקובץ לא ייקרא.':'')}),el('p',{},el('a',{href:q[s],target:'_blank',rel:'noopener noreferrer',text:'לעמוד ההורדה של '+f+' (נפתח בלשונית חדשה)'})));return e}));
+    else e.append(el('p',{text:'חסר קובץ האחזקות של '+f+'. '+q.hint+(s==='pn'?' השוואה מלאה בפנסיה עוד בהמשך, וייתכן שהקובץ לא ייקרא.':'')}),el('p',{},el('a',{href:q[s],target:'_blank',rel:'noopener noreferrer',text:'לעמוד ההורדה של '+f+' (נפתח בלשונית חדשה)'}),'. את הקובץ שירד גוררים למסגרת כאן למטה.'));return e}));
   const ch=C.filter(c=>c.since);$('chg').hidden=!ch.length;
-  $('chgs').replaceChildren(...ch.map(c=>el('div',{class:'c'+ix(c.track)},el('h3',{text:nm(c.track)}),el('p',{class:'soft',text:'מ-'+c.since+' ל-'+c.quarter}),el('ul',{},...(c.changes.length?c.changes:['אין שינוי משמעותי.']).map(x=>el('li',{text:x}))))));
+  $('chgs').replaceChildren(...ch.map(c=>el('div',{class:'c'+ix(c.track)},el('h3',{},el('i',{class:'dot'}),nm(c.track)),el('p',{class:'soft',text:'מ-'+c.since+' ל-'+c.quarter}),el('ul',{class:'dots'},...(c.changes.length?c.changes:['אין שינוי משמעותי.']).map(x=>el('li',{text:x}))))));
 }
-function feed(){
-  $('who').hidden=!Object.keys(D.saved).length;$('feed').hidden=!D.following.length;
-  $('fol').textContent='במעקב: '+(D.following.length>4?D.following.length+' מסלולים':D.following.map(nm).join(', '))+'. בדיקה אחרונה: '+(D.last_run||'עוד לא');
-  $('news').replaceChildren(...D.news.flatMap(d=>d.items.slice(0,20).map(n=>el('div',{class:'set'},el('h3',{text:n.title}),el('p',{class:'soft',text:({month:'נתון חודשי, ',quarter:'אחזקות, ',file:'יש להוריד קובץ, '})[n.kind]+n.when}),el('ul',{},...(n.lines.length?n.lines:['אין שינוי משמעותי.']).map(x=>el('li',{text:x})))))))}
-async function load(){D=await api('start');feed();list();await draw();if(D.trouble)say(D.trouble,1)}
-async function busy(b,t,f){b.disabled=true;say(t);try{const m=await f();await load();say(m)}catch(e){say(e.message,1)}b.disabled=false}
+function runs(){
+  const F=D.following,more=picks.filter(t=>!F.includes(t));
+  $('who').hidden=!Object.keys(D.saved).length;$('check').hidden=$('stop').hidden=!F.length;$('follow').hidden=!more.length;
+  $('follow').textContent=F.length?'להוסיף למעקב את מה שבחרתי':'לעדכן אותי כשמשהו משתנה';
+  $('fol').textContent=F.length?'במעקב: '+(F.length>4?F.length+' מסלולים':F.map(nm).join(', '))+'. בדיקה אחרונה: '+(D.last_run||'עוד לא')+'.':
+    (picks.length?'':'בוחרים מסלול, ואז אפשר לעקוב אחריו. ')+'המעקב מוסיף בדיקה יומית ברקע. היא מביאה את הנתון החודשי וקולטת קובצי אחזקות מתיקיית ההורדות.';
+  $('icon').textContent=D.icon?'הסרת האייקון מהמחשב':'להוסיף אייקון למחשב';
+  $('news').replaceChildren(...(D.news.length?[el('h3',{class:'set',text:'מה חדש'})]:[]),...D.news.flatMap(d=>d.items.slice(0,20).map(n=>el('div',{class:'set'},el('h3',{text:n.title}),el('p',{class:'soft',text:({month:'נתון חודשי, ',quarter:'אחזקות, ',file:'יש להוריד קובץ, '})[n.kind]+n.when}),el('ul',{class:'dots'},...(n.lines.length?n.lines:['אין שינוי משמעותי.']).map(x=>el('li',{text:x})))))))}
+async function load(){D=await api('start');list();await draw();if(D.trouble)say(D.trouble,1)}
+async function busy(b,t,f){b.disabled=true;say(t);try{const m=await f();await load();say(m)}catch(e){say(e.message,1)}b.disabled=false;$('say').scrollIntoView({block:'nearest'})}
 async function put(files){
   const x=[...files];if(!x.length)return;
-  await busy($('browse'),'קורא את הקובץ. זה יכול לקחת כמה שניות.',async()=>{const m=[];for(const f of x){if(!/\.xlsx$/i.test(f.name))throw Error('צריך קובץ xlsx.');const r=await api('add?name='+encodeURIComponent(f.name),{method:'POST',body:f});m.push('נוסף: '+r.company+', רבעון '+r.quarter+', '+r.count+' מסלולים. הסכום תואם להצהרת החברה.')}return m.join(' ')});
-  $('file').value='';$('say').scrollIntoView({block:'center'})}
-$('q').addEventListener('input',list);$('kind').addEventListener('change',list);$('firm').addEventListener('change',list);
+  await busy($('browse'),'קורא את הקובץ. זה יכול לקחת כמה שניות.',async()=>{const m=[];for(const f of x){if(!/\.xlsx$/i.test(f.name))throw Error('צריך קובץ xlsx.');const r=await api('add?name='+encodeURIComponent(f.name),{method:'POST',body:f});m.push('נוסף: '+r.company+', רבעון '+r.quarter+', '+r.count+' מסלולים. הסכום תואם להצהרת החברה.');
+    if(!r.tracks.some(t=>picks.includes(t))){const f=r.tracks.map(t=>D.tracks[t]).find(Boolean);if(f){$('q').value=$('kind').value=$('type').value='';$('firm').value=f[1]}}}return m.join(' ')});
+  $('file').value=''}
+for(const i of ['q','kind','firm','type'])$(i).addEventListener(i==='q'?'input':'change',list);
 $('browse').addEventListener('click',()=>$('file').click());$('file').addEventListener('change',e=>put(e.target.files));
 for(const v of ['dragover','drop','dragleave'])document.addEventListener(v,e=>{e.preventDefault();$('drop').classList.toggle('over',v==='dragover');if(v==='drop')put(e.dataTransfer.files)});
 $('follow').addEventListener('click',e=>busy(e.target,'מתקין את הבדיקה היומית.',async()=>{const r=await api('follow?t='+picks.join(','),{method:'POST'});return ['הותקן. תגיע הודעה כשמשהו משתנה.',...r.notes].join(' ')}));
 $('stop').addEventListener('click',e=>busy(e.target,'מסיר.',async()=>{await api('stop',{method:'POST'});return 'המעקב הופסק.'}));
 $('check').addEventListener('click',e=>busy(e.target,'בודק.',async()=>{const r=await api('check',{method:'POST'});return [r.found?'נמצאו '+r.found+' עדכונים.':'אין חדש.',...r.notes].join(' ')}));
+$('icon').addEventListener('click',e=>busy(e.target,'רגע.',async()=>{const r=await api(D.icon?'noicon':'icon',{method:'POST'});return r.where?'נוסף אייקון בשם "סדר בפנסיה" '+r.where+'.':'האייקון הוסר.'}));
 $('ff').addEventListener('submit',async e=>{e.preventDefault();try{const r=await api('find?q='+encodeURIComponent($('fq').value));$('found').replaceChildren(r.length?el('table',{},el('thead',{},el('tr',{},el('th',{scope:'col',text:'מסלול'}),el('th',{scope:'col',text:'חלק מהמסלול'}))),el('tbody',{},...r.map(x=>el('tr',{},el('th',{scope:'row',text:x.title}),el('td',{class:'n',text:pct(x.pct,2)}))))):el('p',{text:'לא נמצא בקבצים ששמרת. אפשר לנסות את השם באנגלית.'}))}catch(x){say(x.message,1)}});
 (async()=>{say('מביא את הנתונים.');try{D=await api('start')}catch(e){return say(e.message,1)}
-  $('kind').append(el('option',{value:'',text:'הכול'}),...Object.entries(KIND).map(([v,t])=>el('option',{value:v,text:t})));
-  $('firm').append(el('option',{value:'',text:'הכול'}),...[...new Set(Object.values(D.tracks).map(x=>x[1]))].sort((a,b)=>a.localeCompare(b,'he')).map(f=>el('option',{value:f,text:f})));
+  const fill=(i,o)=>$(i).append(el('option',{value:'',text:'הכול'}),...o.map(([v,t])=>el('option',{value:v,text:t})));
+  fill('kind',Object.entries(KIND));fill('type',Object.entries(D.types));fill('firm',[...new Set(Object.values(D.tracks).map(x=>x[1]))].sort((a,b)=>a.localeCompare(b,'he')).map(f=>[f,f]));
+  const find=(f,k,y)=>Object.keys(D.tracks).find(t=>{const x=D.tracks[t];return x[1]===f&&x[2]===k&&x[3]===y});
+  EXAMPLES[2][2]=[find('הראל','study','sp500'),find('הראל','study','stocks')];EXAMPLES[1][2]=[find('מור','study','stocks'),find('מור','study','general')];
+  $('ex').replaceChildren(...EXAMPLES.filter(x=>x[2].every(t=>D.tracks[t])).map(([a,b,t])=>el('button',{class:'lite',type:'button',on:()=>{picks=[...t];history.replaceState(null,'','#'+picks.join(','));list();draw();$('main').focus()}},a,el('small',{text:b}))));
   picks=[...new Set(decodeURIComponent(location.hash.slice(1)).split(','))].filter(t=>D.tracks[t]).slice(0,4);
-  feed();list();say(D.trouble||'',!!D.trouble);draw();setInterval(()=>api('ping').catch(()=>{}),60000)})();
+  list();say(D.trouble||'',!!D.trouble);draw();setInterval(()=>api('ping').catch(()=>{}),60000)})();
 </script>
 </body>
 </html>
