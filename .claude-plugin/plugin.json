@@ -1,0 +1,10 @@
+{
+  "name": "pensia-holdings",
+  "displayName": "סדר בפנסיה",
+  "description": "מה יש בתוך מסלול השתלמות, גמל או פנסיה בישראל: כמה במניות, בחו\"ל ובמט\"ח, אותו מסלול בכל החברות, והמניות עצמן מתוך הקובץ הרשמי. להשוואה בלבד.",
+  "author": {"name": "Alon Levin", "url": "https://github.com/alonl1234"},
+  "homepage": "https://github.com/alonl1234/pensia-holdings",
+  "repository": "https://github.com/alonl1234/pensia-holdings",
+  "license": "MIT",
+  "keywords": ["israel", "pension", "gemel", "hishtalmut", "holdings", "data.gov.il"]
+}

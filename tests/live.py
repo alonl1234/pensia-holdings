@@ -7,7 +7,7 @@ import datetime, glob, http.client, json, os, re, shlex, subprocess, sys, tempfi
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-sys.path[:0] = [os.path.join(ROOT, "scripts"), HERE]
+sys.path[:0] = [os.path.join(ROOT, "skills", "pensia-holdings", "scripts"), HERE]
 import auto, holdings as h, shortcut  # noqa: E401,E402
 from test_holdings import book  # noqa: E402
 
@@ -132,6 +132,18 @@ def main():
     check("icon removed", not shortcut.exists())
     ask("stop", "POST")
     check("daily run removed", not scheduled())
+
+    # everything again from the command line, and then everything off at once
+    pensia = [sys.executable, os.path.join(ROOT, "pensia.py")]
+    env = dict(os.environ, PYTHONIOENCODING="utf-8")
+    code, out = sh(*pensia, "month", "8779", "15355", env=env)
+    check("month from the command line", code == 0 and "8779" in out, out[-200:] if code else "")
+    code, out = sh(*pensia, "setup", "8779", env=env)
+    check("setup from the command line", code == 0 and scheduled(), out[-300:] if code else "")
+    code, out = sh(*pensia, "icon", env=env)
+    check("icon from the command line", code == 0 and shortcut.exists(), out[-300:] if code else "")
+    code, out = sh(*pensia, "uninstall", env=env)
+    check("uninstall", code == 0 and not scheduled() and not shortcut.exists() and not os.path.exists(auto.path("app")) and os.path.exists(auto.path("state.json")), out[-300:])
     if WIN:
         sh("taskkill", "/F", "/T", "/PID", str(p.pid))
     else:

@@ -17,11 +17,12 @@ jobs:
           - {os: ubuntu-22.04, python: "3.8"}
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with: {python-version: "${{ matrix.python }}"}
       - run: python -m unittest discover -v tests
         env: {PYTHONUTF8: "0"}
+      - run: python site/build.py
   real:
     name: real run on ${{ matrix.os }}
     strategy:
@@ -31,7 +32,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       # macOS and Linux use the Python that comes with the system, like the people who install this
       - if: runner.os != 'macOS'
         run: python tests/live.py --really

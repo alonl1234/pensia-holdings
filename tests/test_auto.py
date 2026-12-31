@@ -3,7 +3,7 @@ import contextlib, datetime, io, json, os, plistlib, re, sys, tempfile, unittest
 from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [os.path.join(os.path.dirname(HERE), "scripts"), HERE]
+sys.path[:0] = [os.path.join(os.path.dirname(HERE), "skills", "pensia-holdings", "scripts"), HERE]
 import auto  # noqa: E402
 import holdings as h  # noqa: E402
 from test_holdings import book  # noqa: E402

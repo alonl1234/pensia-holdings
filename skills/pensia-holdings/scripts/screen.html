@@ -117,7 +117,7 @@ const say=(t,bad)=>{$('say').textContent=t||'';$('say').className=bad?'bad':''};
 const pct=(v,d=1)=>v==null?'אין נתון':v.toFixed(d)+'%';
 const nm=t=>(D.tracks[t]||[t])[0],mon=m=>m.slice(4)+'/'+m.slice(0,4);
 const last=t=>{const m=D.months[t]||{},k=Object.keys(m).sort();return[m[k[k.length-1]],m[k[k.length-2]],k[k.length-1]]};
-async function api(p,o){let r;try{r=await fetch(p,{...o,headers:{'X-Pensia':'1'}})}catch(e){throw Error('המסך נסגר. פותחים אותו שוב מהאייקון או עם הפקודה python3 scripts/screen.py')}const j=await r.json();if(!r.ok)throw Error(j.error);return j}
+async function api(p,o){let r;try{r=await fetch(p,{...o,headers:{'X-Pensia':'1'}})}catch(e){throw Error('המסך נסגר. פותחים אותו שוב מהאייקון, או באותה דרך כמו קודם.')}const j=await r.json();if(!r.ok)throw Error(j.error);return j}
 
 // ---- הצנצנת: כל שכבה היא חלק מהכסף ----
 let ids=0;const THIN=19; // שכבה דקה מזה נכתבת מתחת לצנצנת

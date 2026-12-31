@@ -88,14 +88,15 @@ def remove():
         os.remove(p)
 
 
-def main():
+def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
     for s in (sys.stdout, sys.stderr):
         if hasattr(s, "reconfigure"):
             s.reconfigure(encoding="utf-8")
     try:
-        if sys.argv[1:] == ["add"]:
+        if argv == ["add"]:
             print('נוסף אייקון בשם "%s" %s.' % (NAME, add()))
-        elif sys.argv[1:] == ["remove"]:
+        elif argv == ["remove"]:
             remove()
             print("האייקון הוסר.")
         else:

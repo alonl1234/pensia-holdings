@@ -1,0 +1,31 @@
+# Once a week: the list of tracks and the month that ship with the tool, and the figures of the site.
+# The government publishes once a month, so most weeks end with "nothing new".
+name: monthly figures
+on:
+  schedule:
+    - cron: "41 7 * * 2"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: figures
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.14"}
+      - run: pip install openpyxl
+      - run: python skills/pensia-holdings/scripts/tracks.py
+      - run: python site/data.py
+      - name: The site still builds, and the tests still pass
+        run: python site/build.py && python site/docs.py && python -m unittest discover tests
+      - name: Save what changed
+        run: |
+          git add skills/pensia-holdings/data site/data.json
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Figures of $(python -c "import json; p = json.load(open('site/data.json'))['period']; print('%d-%02d' % (p // 100, p % 100))")"
+          git push

@@ -2,7 +2,7 @@
 import contextlib, io, json, os, sys, tempfile, unittest
 from unittest import mock
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "skills", "pensia-holdings", "scripts"))
 import holdings as h  # noqa: E402
 import tracks  # noqa: E402
 

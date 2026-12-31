@@ -70,7 +70,7 @@ COLS = ",".join(["FUND_ID", "FUND_NAME", "REPORT_PERIOD", "TOTAL_ASSETS"] + [c f
 def place(x, tag, out):
     a = h.number(x.get("TOTAL_ASSETS"))
     if a > 0:
-        row = {k: round(h.number(x[c]) / a * 100, 1) for k, c, _ in SHOWN if x.get(c) is not None}
+        row = {k: round(h.number(x[c]) / a * 100, 2) for k, c, _ in SHOWN if x.get(c) is not None}
         out.setdefault(tag + str(x["FUND_ID"]), {})[str(x["REPORT_PERIOD"])] = dict(row, name=tracks.tidy(x["FUND_NAME"]))
 
 
@@ -304,7 +304,7 @@ def notify(text, title="סדר בפנסיה"):
 def run(quiet=False, today=None, daily=False):
     cfg = read("auto.json", None)
     if not cfg:
-        raise h.Problem('עוד לא הותקן. מתחילים כך: python3 scripts/auto.py setup "מור השתלמות מניות"')
+        raise h.Problem('עוד לא הותקן. מתחילים כך: %s "מור השתלמות מניות"' % h.how("auto", "setup"))
     today, state, log = today or datetime.date.today(), read("state.json", {}), []
     if daily and state.get("last_run") == today.isoformat():  # the computer may start the job more than once a day
         return [], []
@@ -399,7 +399,7 @@ def schedule(on):
         else:
             cron(on)
     except (OSError, subprocess.SubprocessError) as e:
-        raise h.Problem("לא הצלחתי לקבוע ריצה יומית (%s). אפשר להריץ ידנית: python3 scripts/auto.py run" % type(e).__name__)
+        raise h.Problem("לא הצלחתי לקבוע ריצה יומית (%s). אפשר להריץ ידנית: %s" % (type(e).__name__, h.how("auto", "run")))
 
 
 def install():
@@ -440,8 +440,8 @@ def cmd_setup(a):
     say(items, log)
     if not a.no_schedule:
         schedule(True)  # last, so the first scheduled run finds that today is already done
-    print("\n%s עוקב אחרי %d מסלולים.%s\nתיקיות שנסרקות: %s\nהדוח: %s\nלמסך: python3 scripts/screen.py\nלהסרה: python3 scripts/auto.py stop"
-          % ("הותקן.", len(followed(cfg)), "" if a.no_schedule else " רץ לבד פעם ביום.", ", ".join(folders), path("report.html")))
+    print("\n%s עוקב אחרי %d מסלולים.%s\nתיקיות שנסרקות: %s\nהדוח: %s\nלמסך: %s\nלהסרה: %s"
+          % ("הותקן.", len(followed(cfg)), "" if a.no_schedule else " רץ לבד פעם ביום.", ", ".join(folders), path("report.html"), h.how("screen").strip(), h.how("auto", "stop")))
 
 
 def cmd_run(a):
@@ -467,11 +467,22 @@ def cmd_stop(a):
     print("הריצה היומית הוסרה. הנתונים ששמרת נשארו ב-%s." % h.CACHE)
 
 
+def cmd_uninstall(a):
+    """Everything the tool put on the computer. What the person saved stays, and the message says where."""
+    import shortcut
+    schedule(False)
+    shortcut.remove()
+    if os.path.exists(path("auto.json")):
+        os.remove(path("auto.json"))
+    shutil.rmtree(path("app"), ignore_errors=True)
+    print("הוסרו הבדיקה היומית, האייקון והעותק של הכלי." + (" הנתונים ששמרת נשארו ב-%s. מי שלא צריך אותם מוחק את התיקייה." % h.CACHE if os.path.isdir(h.CACHE) else ""))
+
+
 def main(argv=None):
     for s in (sys.stdout, sys.stderr):
         if hasattr(s, "reconfigure"):
             s.reconfigure(encoding="utf-8")
-    p = argparse.ArgumentParser(prog="auto.py", description="מתקינים פעם אחת, והכלי עוקב לבד אחרי המסלולים שלך")
+    p = argparse.ArgumentParser(prog=h.PROGRAM or "auto.py", description="מתקינים פעם אחת, והכלי עוקב לבד אחרי המסלולים שלך")
     sub = p.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("setup", help="התקנה, או החלפת רשימת המסלולים"); s.set_defaults(f=cmd_setup)
     s.add_argument("tracks", nargs="*", help="מספר מסלול או שם")
@@ -479,7 +490,8 @@ def main(argv=None):
     s.add_argument("--all", action="store_true", help="כל המסלולים של כל החברות")
     s.add_argument("--folder", action="append", help="תיקייה שבה נשמרות ההורדות (ברירת מחדל: Downloads)")
     s.add_argument("--no-schedule", action="store_true", help="בלי ריצה יומית")
-    for name, f, t in (("run", cmd_run, "בדיקה עכשיו"), ("status", cmd_status, "מה מותקן"), ("stop", cmd_stop, "הסרת הריצה היומית")):
+    for name, f, t in (("run", cmd_run, "בדיקה עכשיו"), ("status", cmd_status, "מה מותקן"), ("stop", cmd_stop, "הסרת הריצה היומית"),
+                       ("uninstall", cmd_uninstall, "הסרת כל מה שהכלי הוסיף למחשב")):
         s = sub.add_parser(name, help=t); s.set_defaults(f=f)
         if name == "run":
             s.add_argument("--daily", action="store_true", help="לא לעשות כלום אם כבר רץ היום")

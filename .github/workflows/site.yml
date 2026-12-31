@@ -1,0 +1,38 @@
+# Puts the site online. Nothing happens until the repository has a SITE_URL variable: see site/README.md.
+name: site
+on:
+  push:
+    branches: [main]
+    paths: ["site/**", "skills/pensia-holdings/assets/**", ".github/workflows/site.yml"]
+  workflow_run:
+    workflows: ["monthly figures"]
+    types: [completed]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  online:
+    if: vars.SITE_URL != '' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with: {ref: main}
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.14"}
+      - run: pip install openpyxl pillow playwright && playwright install --with-deps chromium
+      - run: python site/build.py && python site/shots.py && python site/build.py --url "$SITE_URL" && python site/docs.py
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+      - uses: actions/upload-pages-artifact@v5
+        with: {path: site/dist}
+      - id: deploy
+        uses: actions/deploy-pages@v5

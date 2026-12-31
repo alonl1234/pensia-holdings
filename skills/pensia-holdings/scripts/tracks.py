@@ -3,7 +3,7 @@
 
 The one place that turns an official fund name into "משולב סחיר" or "עוקב S&P 500".
 The tool refreshes its own list with it every month, and the site is built with it.
-Rebuild the list that ships with the tool: python3 scripts/tracks.py
+Rebuild the list that ships with the tool: python3 skills/pensia-holdings/scripts/tracks.py
 """
 import json, os, re, sys
 

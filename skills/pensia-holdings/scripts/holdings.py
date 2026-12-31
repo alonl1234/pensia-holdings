@@ -10,6 +10,7 @@ import xml.etree.ElementTree as ET
 
 VERSION = "0.9"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PROGRAM = ""  # pensia.py puts its name here, so that messages show the command the person knows
 CACHE = os.environ.get("PENSIA_HOLDINGS_DIR") or os.path.join(os.path.expanduser("~"), ".pensia-holdings")
 NS = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
 REL = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id"
@@ -34,6 +35,11 @@ class Problem(Exception):
 def load(name):
     with open(os.path.join(ROOT, "data", name), encoding="utf-8") as f:
         return json.load(f)
+
+
+def how(script, rest=""):
+    """The command to type, for messages."""
+    return "%s %s %s" % ("py" if os.name == "nt" else "python3", PROGRAM or "scripts/%s.py" % script, rest)
 
 
 def clean(v):
@@ -275,7 +281,7 @@ def company(text):
     q = clean(text).lower()
     hit = [c for c in load("companies.json") if q in ([c["name"].lower(), c["key"]] + c.get("aliases", []))]
     if not hit:
-        raise Problem("לא מוכרת חברה בשם '%s'. הרשימה: python3 scripts/holdings.py sources" % text)
+        raise Problem("לא מוכרת חברה בשם '%s'. הרשימה: %s" % (text, how("holdings", "sources")))
     return hit[0]
 
 
@@ -284,7 +290,7 @@ def cmd_where(a):
     link = c.get("open_pn", c["open"]) if a.fund == "pn" else c["open"]
     if a.json:
         return print(json.dumps({"company": c["name"], "link": link, "hint": c["hint"]}, ensure_ascii=False, indent=1))
-    print("%s\n1. פותחים בדפדפן: %s\n2. %s\n3. python3 scripts/holdings.py add <הקובץ שירד>" % (c["name"], link, c["hint"]))
+    print("%s\n1. פותחים בדפדפן: %s\n2. %s\n3. %s <הקובץ שירד>" % (c["name"], link, c["hint"], how("holdings", "add")))
 
 
 def report_added(d, a, verb):
@@ -365,7 +371,7 @@ def pick(spec):
     if not fs:
         n = names().get(t)
         raise Problem("אין אצלך נתונים למסלול %s%s%s." % (t, " (%s)" % n["n"] if n else "", " ברבעון " + q if q else "")
-                      + (" קודם: python3 scripts/holdings.py where %s" % n["f"] if n else ""))
+                      + (" קודם: " + how("holdings", "where %s" % n["f"]) if n else ""))
     d = max(fs, key=lambda d: d["quarter"])
     return t, d, d["tracks"][t]
 
@@ -517,7 +523,7 @@ def main(argv=None):
     for s in (sys.stdout, sys.stderr):
         if hasattr(s, "reconfigure"):
             s.reconfigure(encoding="utf-8")
-    p = argparse.ArgumentParser(prog="holdings.py", description="מה כל מסלול פנסיה, גמל והשתלמות מחזיק, מתוך הקבצים הרשמיים של החברות")
+    p = argparse.ArgumentParser(prog=PROGRAM or "holdings.py", description="מה כל מסלול פנסיה, גמל והשתלמות מחזיק, מתוך הקבצים הרשמיים של החברות")
     j = argparse.ArgumentParser(add_help=False)
     j.add_argument("--json", action="store_true")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -537,9 +543,12 @@ def main(argv=None):
     a = p.parse_args(argv)
     try:
         a.f(a)
+        sys.stdout.flush()
     except Problem as e:
         print(str(e), file=sys.stderr)
         return 1
+    except BrokenPipeError:  # the reader, such as head, had enough
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
     return 0
 
 

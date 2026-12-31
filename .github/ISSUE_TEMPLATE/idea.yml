@@ -1,0 +1,9 @@
+name: רעיון
+description: משהו שיעזור לך או לאחרים
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: מה חסר, ובמה זה יעזור
+    validations:
+      required: true

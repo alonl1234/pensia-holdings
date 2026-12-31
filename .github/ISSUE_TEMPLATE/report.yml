@@ -1,0 +1,30 @@
+name: משהו לא עובד
+description: קובץ שלא נקרא, מספר שלא מסתדר או תקלה
+body:
+  - type: markdown
+    attributes:
+      value: הכול כאן פתוח לכולם. לא מצרפים דוח אישי, שם, תעודת זהות או מספר חשבון.
+  - type: dropdown
+    id: what
+    attributes:
+      label: מה קרה
+      options:
+        - קובץ של חברה לא נקרא
+        - מספר לא מסתדר
+        - ההתקנה או המסך לא עובדים
+        - משהו בדף הנחיתה או בנגישות
+        - משהו אחר
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: פרטים
+      description: באיזו חברה ובאיזה מסלול, מה ציפית לראות ומה הופיע. הודעת שגיאה מעתיקים לכאן.
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: איפה זה קרה
+      placeholder: למשל Windows 11, Mac, בתוך Claude או בטלפון

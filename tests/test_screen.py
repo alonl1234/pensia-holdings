@@ -4,7 +4,7 @@ from unittest import mock
 from urllib.parse import quote
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [os.path.join(os.path.dirname(HERE), "scripts"), HERE]
+sys.path[:0] = [os.path.join(os.path.dirname(HERE), "skills", "pensia-holdings", "scripts"), HERE]
 import auto, holdings as h, screen  # noqa: E401,E402
 from test_holdings import book  # noqa: E402
 

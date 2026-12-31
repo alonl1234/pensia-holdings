@@ -1,0 +1,12 @@
+{
+  "name": "pensia-holdings",
+  "description": "סדר בפנסיה: איזה מסלול, ומה יש בפנים?",
+  "owner": {"name": "Alon Levin", "url": "https://github.com/alonl1234"},
+  "plugins": [
+    {
+      "name": "pensia-holdings",
+      "source": "./",
+      "description": "מה יש בתוך מסלול השתלמות, גמל או פנסיה בישראל. להשוואה בלבד."
+    }
+  ]
+}
