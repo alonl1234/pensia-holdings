@@ -21,7 +21,7 @@
 
 אין הרשמה, אין חבילות להתקין, ושום דבר לא נוסף למחשב ברקע עד שבוחרים בזה במסך.
 
-### Mac ו-Linux
+### ב-Mac וב-Linux
 
 פותחים את Terminal ומדביקים:
 
@@ -35,11 +35,11 @@ curl -L https://github.com/alonl1234/pensia-holdings/archive/main.tar.gz | tar x
 
 המסך נפתח בדפדפן. אם המק מציע להתקין את כלי המפתחים של Apple, מאשרים ומדביקים שוב: הם מביאים את Python.
 
-### Windows
+### ב-Windows
 
 1. מתקינים Python מ-[python.org](https://www.python.org/downloads/windows/), אם אין.
 2. [מורידים את הכלי](https://github.com/alonl1234/pensia-holdings/archive/refs/heads/main.zip), ובלחיצה ימנית בוחרים "חילוץ הכול".
-3. לחיצה כפולה על `start.bat`. Windows ישאל לפני שהוא מריץ קובץ מהאינטרנט. אפשר לפתוח אותו קודם בפנקס הרשימות ולראות מה הוא עושה.
+3. לחיצה כפולה על הקובץ `start.bat` פותחת את המסך. המחשב ישאל לפני שהוא מריץ קובץ מהאינטרנט. אפשר לפתוח את הקובץ קודם בפנקס הרשימות ולראות מה הוא עושה.
 
 ### בתוך Claude
 
@@ -78,32 +78,28 @@ curl -L https://github.com/alonl1234/pensia-holdings/archive/main.tar.gz | tar x
 
 כל מה שיש במסך אפשר גם מהטרמינל, מתוך התיקייה של הכלי. ב-Windows כותבים `py` במקום `python3`.
 
-</div>
-
-```bash
-python3 pensia.py                                      # המסך
-python3 pensia.py tracks "השתלמות מניות"               # מספר של מסלול
-python3 pensia.py month 8779 15355                     # כמה במניות, בחו"ל ובמט"ח
-python3 pensia.py like 8779                            # אותו מסלול בכל החברות
-python3 pensia.py where מור                            # איפה הקובץ של החברה
-python3 pensia.py add ~/Downloads/file.xlsx            # להוסיף אותו
-python3 pensia.py show 12536                           # מה יש במסלול
-python3 pensia.py compare 12536 963                    # שני מסלולים
-python3 pensia.py compare 12536@2026Q2 12536@2026Q3    # מה השתנה
-python3 pensia.py find NVIDIA                          # מי מחזיק מניה
-python3 pensia.py setup 12536 963                      # מעקב יומי
-python3 pensia.py help                                 # כל השאר
-```
-
-<div dir="rtl">
+| מה רוצים | הפקודה |
+|---|---|
+| המסך | <code dir="ltr">python3 pensia.py</code> |
+| מספר של מסלול | <code dir="ltr">python3 pensia.py tracks "השתלמות מניות"</code> |
+| כמה במניות, בחו"ל ובמט"ח | <code dir="ltr">python3 pensia.py month 8779 15355</code> |
+| אותו מסלול בכל החברות | <code dir="ltr">python3 pensia.py like 8779</code> |
+| איפה הקובץ של החברה | <code dir="ltr">python3 pensia.py where מור</code> |
+| להוסיף אותו | <code dir="ltr">python3 pensia.py add ~/Downloads/file.xlsx</code> |
+| מה יש במסלול | <code dir="ltr">python3 pensia.py show 12536</code> |
+| שני מסלולים | <code dir="ltr">python3 pensia.py compare 12536 963</code> |
+| מה השתנה בין רבעונים | <code dir="ltr">python3 pensia.py compare 12536@2026Q2 12536@2026Q3</code> |
+| מי מחזיק מניה | <code dir="ltr">python3 pensia.py find NVIDIA</code> |
+| מעקב יומי | <code dir="ltr">python3 pensia.py setup 12536 963</code> |
+| כל השאר | <code dir="ltr">python3 pensia.py help</code> |
 
 ## מה הכלי עושה במחשב שלך
 
 - **רשת:** פונה רק ל-data.gov.il, ושולח לשם רק מספרי מסלולים. אין שרת שלנו ואין מעקב.
-- **מה נשמר:** רק בתיקייה `.pensia-holdings` שבתיקיית הבית.
+- **מה נשמר:** רק בתיקייה <code dir="ltr">.pensia-holdings</code> שבתיקיית הבית.
 - **המסך:** רץ רק במחשב שלך ונסגר לבד אחרי חצי שעה בלי שימוש.
 - **ברקע:** רק אם ביקשת. בדיקה אחת ביום, דרך המתזמן של המערכת. היא פותחת קובצי Excel בתיקיית ההורדות כדי לזהות רשימת נכסים, ולא שומרת כלום מקבצים אחרים.
-- **הסרה:** `python3 pensia.py uninstall` מסיר את הבדיקה, את האייקון ואת העותק של הכלי. אחר כך אפשר למחוק את התיקיות.
+- **הסרה:** <code dir="ltr">python3 pensia.py uninstall</code> מסיר את הבדיקה, את האייקון ואת העותק של הכלי. אחר כך אפשר למחוק את התיקיות.
 
 ## מאיפה הנתונים
 
@@ -126,7 +122,7 @@ python3 pensia.py help                                 # כל השאר
 |---|---|
 | `skills/pensia-holdings` | הכלי עצמו: קוד, רשימת המסלולים והוראות ל-Claude |
 | `site` | דף הנחיתה, נבנה מהנתונים הרשמיים. ההוראות ב-[site/README.md](site/README.md) |
-| `tests` | `python3 -m unittest discover tests`. בגיטהאב הכלי נבדק גם על Windows, Mac ו-Linux אמיתיים |
+| `tests` | הבדיקות: <code dir="ltr">python3 -m unittest discover tests</code>. בגיטהאב הכלי נבדק גם על מחשבי Windows, Mac ו-Linux אמיתיים |
 
 רישיון [MIT](LICENSE), על הקוד. מידע כללי להשוואה, לא ייעוץ פנסיוני ולא המלצה. שמות החברות מופיעים לזיהוי בלבד, ואין בינן, או בין רשות שוק ההון, לבין הפרויקט קשר.
 

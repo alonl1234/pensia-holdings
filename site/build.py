@@ -105,6 +105,15 @@ def size(path):
     return int.from_bytes(b[26:28], "little") & 0x3FFF, int.from_bytes(b[28:30], "little") & 0x3FFF
 
 
+def older(page):
+    """Browsers from before light-dark() (spring 2024) get the light page, with the chart on its dark ground."""
+    pair, test = r"light-dark\((#\w+),(#\w+)\)", "(color:light-dark(#fff,#000))"
+    rule = re.search(r":root\{color-scheme:light dark;(.*?)\}", page)
+    light = re.sub(pair, r"\1", rule[1])
+    dark = ";".join(x for x in re.sub(pair, r"\2", rule[1]).split(";") if x.startswith("--") and not x.startswith(("--bg:", "--card:", "--f:")))
+    return page.replace(rule[0], ":root{%s}\n@supports %s{%s}\n@supports not %s{html #worth{%s}}" % (light, test, rule[0], test, dark))
+
+
 def main(args):
     url = args[args.index("--url") + 1].rstrip("/") + "/" if "--url" in args else ""
     if url and not CONTACT:
@@ -151,7 +160,7 @@ def main(args):
     if "</" in v["DATA"] or "</script" in v["SCRIPT"]:
         raise SystemExit("unexpected markup in the data or in the script")
     v["ACCESS"] = fill(read(HERE, "access.html"), v)
-    done = fill(read(HERE, "template.html"), v)
+    done = older(fill(read(HERE, "template.html"), v))
     os.makedirs(os.path.join(OUT, "fonts"), exist_ok=True)
     for name, text in (("index.html", done), ("prompt.md", prompt + "\n")):
         with open(os.path.join(OUT, name), "w", encoding="utf-8", newline="\n") as f:
