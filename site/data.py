@@ -148,7 +148,7 @@ def main():
     period, rows, raw = current()
     odd(rows)
     size = {}
-    for r in rows:
+    for r in raw:  # everything the company manages here, also what has no equal elsewhere
         size[r["f"]] = size.get(r["f"], 0) + r["a"]
     firms = sorted(size, key=lambda f: -size[f])[:10]
     year = period // 100
