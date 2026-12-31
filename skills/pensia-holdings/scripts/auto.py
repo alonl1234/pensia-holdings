@@ -475,6 +475,8 @@ def cmd_uninstall(a):
     if os.path.exists(path("auto.json")):
         os.remove(path("auto.json"))
     shutil.rmtree(path("app"), ignore_errors=True)
+    if os.path.isdir(path("app")):
+        raise h.Problem("הבדיקה היומית והאייקון הוסרו, אבל התיקייה %s בשימוש. סוגרים את המסך ומריצים שוב." % path("app"))
     print("הוסרו הבדיקה היומית, האייקון והעותק של הכלי." + (" הנתונים ששמרת נשארו ב-%s. מי שלא צריך אותם מוחק את התיקייה." % h.CACHE if os.path.isdir(h.CACHE) else ""))
 
 

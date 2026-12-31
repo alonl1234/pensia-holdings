@@ -51,7 +51,7 @@ def add():
     cmd = auto.python(os.path.join(app, "scripts", "screen.py"))
     try:
         if os.name == "nt":
-            windows("add", PH_EXE=cmd[0], PH_ARGS=auto.subprocess.list2cmdline(cmd[1:]), PH_DIR=app, PH_ICON=os.path.join(app, "assets", "icon.ico"))
+            windows("add", PH_EXE=cmd[0], PH_ARGS=auto.subprocess.list2cmdline(cmd[1:]), PH_DIR=HOME("~"), PH_ICON=os.path.join(app, "assets", "icon.ico"))
             return "בשולחן העבודה ובתפריט התחל"
         p = place()
         if sys.platform == "darwin":

@@ -132,6 +132,7 @@ def pdf(prompt):
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
     with open(os.path.join(OUT, "prompt.md"), encoding="utf-8") as f:
         text = f.read().strip()
     with open(os.path.join(HERE, "data.json"), encoding="utf-8") as f:
