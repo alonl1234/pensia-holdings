@@ -293,6 +293,8 @@ def total(t):
 
 
 def pick(spec):
+    if re.fullmatch(r"b\d+", spec.strip().lower()):
+        raise Problem("זה מסלול של ביטוח מנהלים או פוליסה. הכלי עוקב אחריו כל חודש (auto.py), ועוד לא קורא את רשימת הנכסים שלו.")
     m = re.fullmatch(r"(\d+)(?:@(\d{4}Q[1-4]))?", spec.strip().upper())
     if not m:
         raise Problem("מסלול כותבים כמספר, למשל 1377 או 1377@2026Q2.")
@@ -406,7 +408,7 @@ def cmd_tracks(a):
     n, q = names(), clean(a.text or "")
     fs = {t: d["quarter"] for d in latest(stored()) for t in d["tracks"]}
     out = [{"track": t, "name": n.get(t, {}).get("n", ""), "company": n.get(t, {}).get("f", ""), "saved_quarter": fs.get(t)}
-           for t in sorted(set(n) | set(fs), key=int) if all(w in n.get(t, {}).get("n", "") + " " + n.get(t, {}).get("f", "") for w in q.split())]
+           for t in sorted(set(n) | set(fs), key=lambda t: (t[0] == "b", int(t.lstrip("b")))) if all(w in n.get(t, {}).get("n", "") + " " + n.get(t, {}).get("f", "") for w in q.split())]
     if a.json:
         return print(json.dumps(out, ensure_ascii=False, indent=1))
     for r in out:
